@@ -986,7 +986,7 @@ index 0000000..a0ffef6
 +
 +#endif
 diff --git a/ultramodern/include/ultramodern/ultramodern.hpp b/ultramodern/include/ultramodern/ultramodern.hpp
-index 57db6f6..f88e7c2 100644
+index 57db6f6..42e64a5 100644
 --- a/ultramodern/include/ultramodern/ultramodern.hpp
 +++ b/ultramodern/include/ultramodern/ultramodern.hpp
 @@ -25,6 +25,19 @@ struct UltraThreadContext {
@@ -1009,7 +1009,15 @@ index 57db6f6..f88e7c2 100644
  };
  
  namespace ultramodern {
-@@ -147,6 +160,7 @@ void quit();
+@@ -78,6 +91,7 @@ void wait_for_external_message(RDRAM_ARG1);
+ void wait_for_external_message_timed(RDRAM_ARG1, u32 millis);
+ 
+ // Thread scheduling.
++void set_running_thread_variable(PTR(PTR(OSThread)) address);
+ void check_running_queue(RDRAM_ARG1);
+ void run_next_thread_and_wait(RDRAM_ARG1);
+ void resume_thread_and_wait(RDRAM_ARG OSThread* t);
+@@ -147,6 +161,7 @@ void quit();
  void join_event_threads();
  void join_thread_cleaner_thread();
  void join_saving_thread();
