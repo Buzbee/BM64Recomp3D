@@ -333,8 +333,9 @@ jobs:
           $clangCl = Join-Path $llvmBin "clang-cl.exe"
           $patchesClang = Join-Path $llvmBin "clang.exe"
           $patchesLinker = Join-Path $llvmBin "ld.lld.exe"
+          $windowsMt = (Get-Command mt.exe -ErrorAction Stop).Source
 
-          cmake -DCMAKE_BUILD_TYPE=${{ matrix.type }} -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_C_COMPILER_LAUNCHER=ccache "-DCMAKE_CXX_COMPILER=$clangCl" "-DCMAKE_C_COMPILER=$clangCl" -DCMAKE_MAKE_PROGRAM=ninja "-DPATCHES_C_COMPILER=$patchesClang" "-DPATCHES_LD=$patchesLinker" -G Ninja -S . -B cmake-build -DCMAKE_CXX_FLAGS="-Xclang -fexceptions -Xclang -fcxx-exceptions"
+          cmake -DCMAKE_BUILD_TYPE=${{ matrix.type }} -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_C_COMPILER_LAUNCHER=ccache "-DCMAKE_CXX_COMPILER=$clangCl" "-DCMAKE_C_COMPILER=$clangCl" "-DCMAKE_MT=$windowsMt" -DCMAKE_MAKE_PROGRAM=ninja "-DPATCHES_C_COMPILER=$patchesClang" "-DPATCHES_LD=$patchesLinker" -G Ninja -S . -B cmake-build -DCMAKE_CXX_FLAGS="-Xclang -fexceptions -Xclang -fcxx-exceptions"
           cmake --build cmake-build --config ${{ matrix.type }} --target BM64Recompiled -j $cpuCores
         env:
           SDL2_VERSION: ${{ inputs.SDL2_VERSION }}
