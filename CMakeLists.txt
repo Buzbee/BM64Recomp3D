@@ -49,6 +49,42 @@ if (RECOMP_FLATPAK)
     add_compile_definitions(RECOMP_FLATPAK)
 endif()
 
+set(RT64_LOCAL_PATCHES
+    "${CMAKE_SOURCE_DIR}/runtime-patches/rt64_stereo_extras.patch"
+    "${CMAKE_SOURCE_DIR}/runtime-patches/rt64_rice_hash.patch"
+)
+foreach(RT64_PATCH IN LISTS RT64_LOCAL_PATCHES)
+    execute_process(
+        COMMAND git apply --check --whitespace=nowarn "${RT64_PATCH}"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/lib/rt64"
+        RESULT_VARIABLE RT64_PATCH_CHECK
+        OUTPUT_QUIET
+        ERROR_QUIET
+    )
+    if (RT64_PATCH_CHECK EQUAL 0)
+        execute_process(
+            COMMAND git apply --whitespace=nowarn "${RT64_PATCH}"
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/lib/rt64"
+            RESULT_VARIABLE RT64_PATCH_RESULT
+            ERROR_VARIABLE RT64_PATCH_ERROR
+        )
+        if (NOT RT64_PATCH_RESULT EQUAL 0)
+            message(FATAL_ERROR "Failed to apply RT64 patch ${RT64_PATCH}:\n${RT64_PATCH_ERROR}")
+        endif()
+    else()
+        execute_process(
+            COMMAND git apply --reverse --check --whitespace=nowarn "${RT64_PATCH}"
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/lib/rt64"
+            RESULT_VARIABLE RT64_PATCH_REVERSE_CHECK
+            OUTPUT_QUIET
+            ERROR_QUIET
+        )
+        if (NOT RT64_PATCH_REVERSE_CHECK EQUAL 0)
+            message(FATAL_ERROR "RT64 patch ${RT64_PATCH} does not apply to the checked-out lib/rt64 revision.")
+        endif()
+    endif()
+endforeach()
+
 add_subdirectory(${CMAKE_SOURCE_DIR}/lib/rt64 ${CMAKE_BINARY_DIR}/rt64)
 
 # set(BUILD_SHARED_LIBS_SAVED "${BUILD_SHARED_LIBS}")
@@ -60,6 +96,41 @@ SET(RMLUI_SVG_PLUGIN ON CACHE BOOL "" FORCE)
 SET(RMLUI_TESTS_ENABLED OFF CACHE BOOL "" FORCE)
 add_subdirectory(${CMAKE_SOURCE_DIR}/lib/RmlUi)
 target_compile_definitions(rmlui_core PRIVATE LUNASVG_BUILD_STATIC)
+
+set(N64MODERN_RUNTIME_LOCAL_PATCHES
+    "${CMAKE_SOURCE_DIR}/runtime-patches/n64modern_runtime_save_states.patch"
+)
+foreach(N64MODERN_RUNTIME_PATCH IN LISTS N64MODERN_RUNTIME_LOCAL_PATCHES)
+    execute_process(
+        COMMAND git apply --check --whitespace=nowarn "${N64MODERN_RUNTIME_PATCH}"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/lib/N64ModernRuntime"
+        RESULT_VARIABLE N64MODERN_RUNTIME_PATCH_CHECK
+        OUTPUT_QUIET
+        ERROR_QUIET
+    )
+    if (N64MODERN_RUNTIME_PATCH_CHECK EQUAL 0)
+        execute_process(
+            COMMAND git apply --whitespace=nowarn "${N64MODERN_RUNTIME_PATCH}"
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/lib/N64ModernRuntime"
+            RESULT_VARIABLE N64MODERN_RUNTIME_PATCH_RESULT
+            ERROR_VARIABLE N64MODERN_RUNTIME_PATCH_ERROR
+        )
+        if (NOT N64MODERN_RUNTIME_PATCH_RESULT EQUAL 0)
+            message(FATAL_ERROR "Failed to apply N64ModernRuntime patch ${N64MODERN_RUNTIME_PATCH}:\n${N64MODERN_RUNTIME_PATCH_ERROR}")
+        endif()
+    else()
+        execute_process(
+            COMMAND git apply --reverse --check --whitespace=nowarn "${N64MODERN_RUNTIME_PATCH}"
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/lib/N64ModernRuntime"
+            RESULT_VARIABLE N64MODERN_RUNTIME_PATCH_REVERSE_CHECK
+            OUTPUT_QUIET
+            ERROR_QUIET
+        )
+        if (NOT N64MODERN_RUNTIME_PATCH_REVERSE_CHECK EQUAL 0)
+            message(FATAL_ERROR "N64ModernRuntime patch ${N64MODERN_RUNTIME_PATCH} does not apply to the checked-out lib/N64ModernRuntime revision.")
+        endif()
+    endif()
+endforeach()
 
 add_subdirectory(${CMAKE_SOURCE_DIR}/lib/N64ModernRuntime)
 
@@ -157,6 +228,8 @@ set (SOURCES
     ${CMAKE_SOURCE_DIR}/src/game/input.cpp
     ${CMAKE_SOURCE_DIR}/src/game/controls.cpp
     ${CMAKE_SOURCE_DIR}/src/game/config.cpp
+    ${CMAKE_SOURCE_DIR}/src/game/gliden64_packs.cpp
+    ${CMAKE_SOURCE_DIR}/src/game/save_states.cpp
     ${CMAKE_SOURCE_DIR}/src/game/scene_table.cpp
     ${CMAKE_SOURCE_DIR}/src/game/debug.cpp
     ${CMAKE_SOURCE_DIR}/src/game/quicksaving.cpp

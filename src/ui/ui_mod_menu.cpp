@@ -18,6 +18,12 @@
 
 namespace recompui {
 
+static std::function<void()> mod_scan_callback;
+
+void register_mod_scan_callback(std::function<void()> callback) {
+    mod_scan_callback = std::move(callback);
+}
+
 static std::string generate_thumbnail_src_for_mod(const std::string &mod_id) {
     return "?/mods/" + mod_id + "/thumb";
 }
@@ -252,6 +258,9 @@ void ModMenu::refresh_mods(bool scan_mods) {
     }
 
     if (scan_mods) {
+        if (mod_scan_callback) {
+            mod_scan_callback();
+        }
         recomp::mods::scan_mods();
     }
     mod_details = recomp::mods::get_all_mod_details(game_mod_id);

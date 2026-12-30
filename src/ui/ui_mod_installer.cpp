@@ -1,12 +1,47 @@
 #include "ui_mod_installer.h"
 
+#include "recomp_ui.h"
 #include "librecomp/mods.hpp"
+
+#include <algorithm>
+#include <cctype>
 
 namespace recompui {
     static const std::string ManifestFilename = "mod.json";
     static const char *TextureDatabaseFilename = "rt64.json";
     static const std::u8string OldExtension = u8".old";
     static const std::u8string NewExtension = u8".new";
+    static std::vector<std::string> game_file_extensions;
+
+    void register_mod_file_extension(const std::string& extension) {
+        game_file_extensions.push_back(extension);
+    }
+
+    static bool is_game_file(const std::filesystem::path& file_path) {
+        std::string extension = file_path.extension().string();
+        std::transform(extension.begin(), extension.end(), extension.begin(),
+            [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+        return std::find(game_file_extensions.begin(), game_file_extensions.end(), extension) != game_file_extensions.end();
+    }
+
+    static void start_game_file_installation(const std::filesystem::path& file_path, ModInstaller::Result& result) {
+        const std::filesystem::path target_path = recomp::mods::get_mods_directory() / file_path.filename();
+        const std::filesystem::path target_write_path = target_path.u8string() + NewExtension;
+        std::error_code ec;
+        std::filesystem::copy_file(file_path, target_write_path, std::filesystem::copy_options::overwrite_existing, ec);
+        if (ec) {
+            result.error_messages.emplace_back("Unable to install " + file_path.filename().string() + " to the mod directory.");
+            std::filesystem::remove(target_write_path, ec);
+            return;
+        }
+
+        ModInstaller::Installation installation;
+        installation.display_name = file_path.filename().string();
+        installation.mod_version = recomp::Version{0, 0, 0, ""};
+        installation.mod_file = target_path;
+        installation.needs_overwrite_confirmation = std::filesystem::exists(target_path, ec);
+        result.pending_installations.emplace_back(std::move(installation));
+    }
 
     static bool is_dynamic_lib(const std::filesystem::path &file_path) {
 #if defined(_WIN32)
@@ -294,6 +329,11 @@ namespace recompui {
         }
 
         for (const std::filesystem::path &path : file_paths) {
+            if (is_game_file(path)) {
+                start_game_file_installation(path, result);
+                continue;
+            }
+
             recomp::mods::ModOpenError open_error;
             recomp::mods::ZipModFileHandle file_handle(path, open_error);
             if (open_error != recomp::mods::ModOpenError::Good) {

@@ -30,6 +30,8 @@
 #include "recomp_ui.h"
 #include "recomp_input.h"
 #include "zelda_config.h"
+#include "gliden64_packs.hpp"
+#include "save_states.hpp"
 #include "zelda_sound.h"
 #include "zelda_render.h"
 #include "zelda_support.h"
@@ -178,6 +180,8 @@ ultramodern::renderer::WindowHandle create_window(ultramodern::gfx_callbacks_t::
 
 void update_gfx(void*) {
     recomp::handle_events();
+    zelda64::save_states::poll();
+    zelda64::texture_packs::update_unpacking();
 }
 
 static SDL_AudioCVT audio_convert;
@@ -683,6 +687,8 @@ int main(int argc, char** argv) {
 
     // Register the .rtz texture pack file format with the previous content type as its only allowed content type.
     recomp::mods::register_mod_container_type("rtz", std::vector{ texture_pack_content_type_id }, false);
+    zelda64::texture_packs::register_file_extensions();
+    zelda64::save_states::init();
 
     recomp::Configuration cfg{
         .project_version = project_version,
@@ -699,6 +705,7 @@ int main(int argc, char** argv) {
     };
 
     recomp::start(cfg);
+    zelda64::save_states::wait_for_writes();
 
     NFD_Quit();
 

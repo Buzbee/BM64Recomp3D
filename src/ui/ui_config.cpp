@@ -16,6 +16,8 @@
 #include <algorithm>
 
 ultramodern::renderer::GraphicsConfig new_options;
+zelda64::renderer::StereoSettings new_stereo_options;
+bool new_save_states_enabled = false;
 Rml::DataModelHandle nav_help_model_handle;
 Rml::DataModelHandle general_model_handle;
 Rml::DataModelHandle controls_model_handle;
@@ -83,6 +85,30 @@ void bind_option(Rml::DataModelConstructor& constructor, const std::string& name
         }
     );
 };
+
+template <typename T>
+void bind_stereo_value(Rml::DataModelConstructor& constructor, const char* name, T* value) {
+    constructor.BindFunc(name,
+        [value](Rml::Variant& out) { out = *value; },
+        [value, name](const Rml::Variant& in) {
+            *value = in.Get<T>();
+            graphics_model_handle.DirtyVariable(name);
+            graphics_model_handle.DirtyVariable("options_changed");
+        }
+    );
+}
+
+template <typename T>
+void bind_stereo_option(Rml::DataModelConstructor& constructor, const char* name, T* option) {
+    constructor.BindFunc(name,
+        [option](Rml::Variant& out) { get_option(*option, out); },
+        [option, name](const Rml::Variant& in) {
+            set_option(*option, in);
+            graphics_model_handle.DirtyVariable(name);
+            graphics_model_handle.DirtyVariable("options_changed");
+        }
+    );
+}
 
 template <typename T>
 void bind_atomic(Rml::DataModelConstructor& constructor, Rml::DataModelHandle handle, const char* name, std::atomic<T>* atomic_val) {
@@ -180,6 +206,8 @@ extern SDL_Window* window;
 
 void apply_graphics_config(void) {
     ultramodern::renderer::set_graphics_config(new_options);
+    zelda64::renderer::set_stereo_settings(new_stereo_options);
+    zelda64::set_save_states_enabled(new_save_states_enabled);
 #if defined(__linux__) // TODO: Remove once RT64 gets native fullscreen support on Linux
     if (new_options.wm_option == ultramodern::renderer::WindowMode::Fullscreen) {
         SDL_SetWindowFullscreen(window,SDL_WINDOW_FULLSCREEN_DESKTOP);
@@ -190,7 +218,9 @@ void apply_graphics_config(void) {
 }
 
 void close_config_menu() {
-    if (ultramodern::renderer::get_graphics_config() != new_options) {
+    if (ultramodern::renderer::get_graphics_config() != new_options ||
+        zelda64::renderer::get_stereo_settings() != new_stereo_options ||
+        zelda64::get_save_states_enabled() != new_save_states_enabled) {
         recompui::open_choice_prompt(
             "Graphics options have changed",
             "Would you like to apply or discard the changes?",
@@ -203,6 +233,8 @@ void close_config_menu() {
             },
             []() {
                 new_options = ultramodern::renderer::get_graphics_config();
+                new_stereo_options = zelda64::renderer::get_stereo_settings();
+                new_save_states_enabled = zelda64::get_save_states_enabled();
                 graphics_model_handle.DirtyAllVariables();
                 close_config_menu_impl();
             },
@@ -752,6 +784,8 @@ public:
 
         ultramodern::sleep_milliseconds(50);
         new_options = ultramodern::renderer::get_graphics_config();
+        new_stereo_options = zelda64::renderer::get_stereo_settings();
+        new_save_states_enabled = zelda64::get_save_states_enabled();
         bind_config_list_events(constructor);
 
         constructor.BindFunc("res_option",
@@ -768,6 +802,23 @@ public:
         bind_option(constructor, "hr_option", &new_options.hr_option);
         bind_option(constructor, "msaa_option", &new_options.msaa_option);
         bind_option(constructor, "rr_option", &new_options.rr_option);
+        bind_stereo_option(constructor, "stereo_mode", &new_stereo_options.mode);
+        bind_stereo_value(constructor, "stereo_separation", &new_stereo_options.separation);
+        bind_stereo_value(constructor, "stereo_convergence", &new_stereo_options.convergence);
+        bind_stereo_value(constructor, "stereo_hud_depth", &new_stereo_options.hud_depth);
+        bind_stereo_value(constructor, "stereo_auto_convergence", &new_stereo_options.auto_convergence);
+        bind_stereo_value(constructor, "stereo_comfort_target", &new_stereo_options.comfort_target);
+        bind_stereo_value(constructor, "stereo_ghost_contrast", &new_stereo_options.ghost_contrast);
+        bind_stereo_value(constructor, "stereo_ghost_black_floor", &new_stereo_options.ghost_black_floor);
+        bind_stereo_value(constructor, "stereo_gamma", &new_stereo_options.gamma);
+        constructor.BindFunc("save_states_enabled",
+            [](Rml::Variant& out) {
+                out = new_save_states_enabled;
+            },
+            [](const Rml::Variant& in) {
+                new_save_states_enabled = in.Get<bool>();
+                graphics_model_handle.DirtyVariable("options_changed");
+            });
         constructor.BindFunc("rr_manual_value",
             [](Rml::Variant& out) {
                 out = new_options.rr_manual_value;
@@ -797,7 +848,9 @@ public:
 
         constructor.BindFunc("options_changed",
             [](Rml::Variant& out) {
-                out = (ultramodern::renderer::get_graphics_config() != new_options);
+                out = (ultramodern::renderer::get_graphics_config() != new_options ||
+                    zelda64::renderer::get_stereo_settings() != new_stereo_options ||
+                    zelda64::get_save_states_enabled() != new_save_states_enabled);
             });
         constructor.BindFunc("ds_info",
             [](Rml::Variant& out) {

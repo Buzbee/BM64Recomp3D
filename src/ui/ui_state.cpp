@@ -5,6 +5,7 @@
 #include <SDL2/SDL_video.h>
 #endif
 #include <chrono>
+#include <algorithm>
 
 #include "rt64_render_hooks.h"
 
@@ -435,6 +436,56 @@ std::recursive_mutex ui_state_mutex{};
 // TODO make this not be global
 extern SDL_Window* window;
 
+static void remap_stereo_mouse_event(SDL_Event& event) {
+    const RT64::RenderHookUILayout layout = RT64::GetRenderHookUILayout();
+    if (layout == RT64::RenderHookUILayout::Whole) {
+        return;
+    }
+
+    int32_t* x = nullptr;
+    int32_t* y = nullptr;
+    Uint32 window_id = 0;
+    switch (event.type) {
+    case SDL_EventType::SDL_MOUSEMOTION:
+        x = &event.motion.x;
+        y = &event.motion.y;
+        window_id = event.motion.windowID;
+        break;
+    case SDL_EventType::SDL_MOUSEBUTTONDOWN:
+    case SDL_EventType::SDL_MOUSEBUTTONUP:
+        x = &event.button.x;
+        y = &event.button.y;
+        window_id = event.button.windowID;
+        break;
+    default:
+        return;
+    }
+
+    SDL_Window* event_window = SDL_GetWindowFromID(window_id);
+    if (event_window == nullptr) {
+        event_window = window;
+    }
+    if (event_window == nullptr) {
+        return;
+    }
+
+    int width = 0;
+    int height = 0;
+    SDL_GetWindowSize(event_window, &width, &height);
+    if ((layout == RT64::RenderHookUILayout::SideBySide) && (width > 1)) {
+        const int half = width / 2;
+        *x = (std::min(*x, 2 * half - 1) % half) * 2;
+    }
+    else if ((layout == RT64::RenderHookUILayout::SideBySideFull) && (width > 1)) {
+        const int half = width / 2;
+        *x = std::min(*x, 2 * half - 1) % half;
+    }
+    else if ((layout == RT64::RenderHookUILayout::TopAndBottom) && (height > 1)) {
+        const int half = height / 2;
+        *y = (std::min(*y, 2 * half - 1) % half) * 2;
+    }
+}
+
 void recompui::get_window_size(int& width, int& height) {
     SDL_GetWindowSizeInPixels(window, &width, &height);
 }
@@ -583,6 +634,7 @@ void draw_hook(plume::RenderCommandList* command_list, plume::RenderFramebuffer*
     static int latest_controller_key_pressed = SDLK_UNKNOWN;
 
     while (recompui::try_deque_event(cur_event)) {
+        remap_stereo_mouse_event(cur_event);
         bool context_capturing_input = recompui::is_context_capturing_input();
         bool context_capturing_mouse = recompui::is_context_capturing_mouse();
 

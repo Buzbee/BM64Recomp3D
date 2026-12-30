@@ -23,6 +23,8 @@ namespace zelda64 {
     
     bool get_debug_mode_enabled();
     void set_debug_mode_enabled(bool enabled);
+    bool get_save_states_enabled();
+    void set_save_states_enabled(bool enabled);
     
     enum class FilmGrainMode {
         On,
