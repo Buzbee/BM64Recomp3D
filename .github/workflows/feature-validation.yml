@@ -50,5 +50,7 @@ jobs:
           git -C lib/rt64 apply --whitespace=nowarn ../../runtime-patches/rt64_stereo_extras.patch
           git -C lib/rt64 apply --check --whitespace=nowarn ../../runtime-patches/rt64_rice_hash.patch
           git -C lib/rt64 apply --whitespace=nowarn ../../runtime-patches/rt64_rice_hash.patch
+          git -C lib/rt64 apply --check --whitespace=nowarn ../../runtime-patches/rt64_stereo_rect_edges.patch
+          git -C lib/rt64 apply --whitespace=nowarn ../../runtime-patches/rt64_stereo_rect_edges.patch
           git -C lib/N64ModernRuntime apply --check --whitespace=nowarn ../../runtime-patches/n64modern_runtime_save_states.patch
           git -C lib/N64ModernRuntime apply --whitespace=nowarn ../../runtime-patches/n64modern_runtime_save_states.patch

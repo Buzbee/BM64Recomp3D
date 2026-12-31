@@ -52,6 +52,7 @@ endif()
 set(RT64_LOCAL_PATCHES
     "${CMAKE_SOURCE_DIR}/runtime-patches/rt64_stereo_extras.patch"
     "${CMAKE_SOURCE_DIR}/runtime-patches/rt64_rice_hash.patch"
+    "${CMAKE_SOURCE_DIR}/runtime-patches/rt64_stereo_rect_edges.patch"
 )
 foreach(RT64_PATCH IN LISTS RT64_LOCAL_PATCHES)
     execute_process(
