@@ -23,9 +23,37 @@ namespace zelda64 {
     
     bool get_debug_mode_enabled();
     void set_debug_mode_enabled(bool enabled);
-    bool get_save_states_enabled();
-    void set_save_states_enabled(bool enabled);
     
+    enum class SaveStatesMode {
+        On,
+        Off,
+        OptionCount
+    };
+
+    NLOHMANN_JSON_SERIALIZE_ENUM(zelda64::SaveStatesMode, {
+        {zelda64::SaveStatesMode::On, "On"},
+        {zelda64::SaveStatesMode::Off, "Off"}
+    });
+
+    // Save states on F5, F7 and F6 (src/game/save_states.cpp). Off (the original): nothing.
+    SaveStatesMode get_save_states_mode();
+    void set_save_states_mode(SaveStatesMode mode);
+
+    enum class SaveStateNotificationsMode {
+        On,
+        Off,
+        OptionCount
+    };
+
+    NLOHMANN_JSON_SERIALIZE_ENUM(zelda64::SaveStateNotificationsMode, {
+        {zelda64::SaveStateNotificationsMode::On, "On"},
+        {zelda64::SaveStateNotificationsMode::Off, "Off"}
+    });
+
+    // The lines saying a state was saved or loaded or a slot picked (src/game/notices.cpp).
+    SaveStateNotificationsMode get_save_state_notifications_mode();
+    void set_save_state_notifications_mode(SaveStateNotificationsMode mode);
+
     enum class FilmGrainMode {
         On,
         Off,

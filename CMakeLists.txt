@@ -230,6 +230,7 @@ set (SOURCES
     ${CMAKE_SOURCE_DIR}/src/game/config.cpp
     ${CMAKE_SOURCE_DIR}/src/game/gliden64_packs.cpp
     ${CMAKE_SOURCE_DIR}/src/game/save_states.cpp
+    ${CMAKE_SOURCE_DIR}/src/game/notices.cpp
     ${CMAKE_SOURCE_DIR}/src/game/scene_table.cpp
     ${CMAKE_SOURCE_DIR}/src/game/debug.cpp
     ${CMAKE_SOURCE_DIR}/src/game/quicksaving.cpp

@@ -1,11 +1,11 @@
 // GLideN64 texture packs: a texture cache (.htc) or storage (.hts) in the mods folder (put
 // there, or installed from the Mods menu, whose installer copies it in) is converted, when the player
 // agrees, into a Rice-named PNG texture pack: <name>#<crc>#<format>#<size>[#<palette crc>]_all.png and an
-// rt64.json whose auto path is Rice. RT64 (runtime-patches/rt64-7-rice-hash-live-matching.patch) works out each texture's
+// rt64.json whose auto path is Rice. RT64 (runtime-patches/rt64_rice_hash.patch) works out each texture's
 // Rice hash as the game loads it and uses the pack's file for it, so the pack needs no dumped database.
 //
-// When the launcher opens or the Mods menu rescans, each pack not yet converted gets prompts (recompui's,
-// which the controller navigates, as in the Mods menu): Convert? Yes / No; Upscale the textures? No
+// When the launcher opens or the Mods menu rescans (its Refresh, which follows an install), each pack not yet converted gets
+// prompts (recompui's, which the controller navigates, as in the Mods menu): Convert? Yes / No; Upscale the textures? No
 // upscale / 2x / 4x (4x is large: a big pack can take hours and many GB); Output? A texture pack folder
 // (beside the pack, with a mod.json, ready for the mods folder) / an RT64 texture pack file (.rtz, a
 // stored zip, ZIP64 when large). Upscaling is bicubic (Catmull-Rom). "No" is remembered in
@@ -22,7 +22,7 @@
 // data is zlib-compressed), uint16 GL texture format, uint16 GL pixel type, uint8 is_hires, uint16 N64
 // format (low byte) and size (high byte), uint32 data size, then the data. RGBA8, RGB8, 4444, 5551, 565
 // and S3TC (DXT1/3/5) textures are converted. tools/texture_packs/htc_to_rtz.py converts the same
-// packs from the command line. As in Conker's Bad Fur Day: Recompiled's.
+// packs from the command line. As in Rayman 2: Recompiled's and Conker's Bad Fur Day: Recompiled's.
 //
 // GLideN64's texture storage (.hts, TxFileStorage) holds the same textures, read as they're needed: not
 // gzipped. An int32 version (the same; older storages start with the config, as above), an
@@ -52,12 +52,12 @@
 // Before librecomp/mods.hpp, which includes miniz without its compression (MINIZ_NO_DEFLATE_APIS); the
 // library has it.
 #include "miniz.h"
-#include "ultramodern/config.hpp"
+#include "json/json.hpp"
 #include "librecomp/mods.hpp"
 #include "recomp_ui.h"
 #include "ultramodern/ultramodern.hpp"
 
-#include "gliden64_packs.hpp"
+#include "zelda_gliden64_packs.h"
 
 namespace {
     constexpr int32_t htc_version = 0x08000000;
@@ -1151,6 +1151,12 @@ void zelda64::texture_packs::unpack_gliden64_packs() {
 }
 
 void zelda64::texture_packs::update_unpacking() {
+    // The prompts need the UI up: the first look at the mods folder is when the launcher is first shown.
+    static bool asked_at_start = false;
+    if (!asked_at_start && recompui::is_any_context_shown()) {
+        asked_at_start = true;
+        scan_requested = true;
+    }
     if (stage == Stage::Idle) {
         if (!scan_requested.exchange(false) || ultramodern::is_game_started()) {
             return;
@@ -1264,10 +1270,6 @@ void zelda64::texture_packs::update_unpacking() {
     }
 }
 
-void zelda64::texture_packs::register_file_extensions() {
-    // The Mods menu's installer copies a .htc or .hts into the mods folder as it is, and its refresh (which follows an
-    // install) unpacks it.
-    recompui::register_mod_file_extension(".htc");
-    recompui::register_mod_file_extension(".hts");
-    recompui::register_mod_scan_callback(unpack_gliden64_packs);
+bool zelda64::texture_packs::is_gliden64_pack(const std::filesystem::path& file) {
+    return file.extension() == ".htc" || file.extension() == ".hts";
 }

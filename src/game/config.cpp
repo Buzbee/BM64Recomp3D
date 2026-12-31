@@ -4,7 +4,6 @@
 #include "zelda_render.h"
 #include "zelda_support.h"
 #include "zelda_cheats.h"
-#include "save_states.hpp"
 #include "ultramodern/config.hpp"
 #include "librecomp/files.hpp"
 #include <filesystem>
@@ -38,7 +37,6 @@ constexpr int rr_manual_default       = 60;
 constexpr bool developer_mode_default = true;
 
 static bool is_steam_deck = false;
-static bool save_states_enabled = false;
 
 ultramodern::renderer::WindowMode wm_default() {
     return is_steam_deck ? ultramodern::renderer::WindowMode::Fullscreen : ultramodern::renderer::WindowMode::Windowed;
@@ -191,15 +189,6 @@ std::filesystem::path zelda64::get_app_folder_path() {
     return recomp_dir;
 }
 
-bool zelda64::get_save_states_enabled() {
-    return save_states_enabled;
-}
-
-void zelda64::set_save_states_enabled(bool enabled) {
-    save_states_enabled = enabled;
-    zelda64::save_states::set_enabled(enabled);
-}
-
 bool read_json(std::ifstream input_file, nlohmann::json& json_out) {
     if (!input_file.good()) {
         return false;
@@ -255,6 +244,8 @@ bool save_general_config(const std::filesystem::path& path) {
     config_json["invert_y_axis_mode"] = zelda64::get_invert_y_axis_mode();
     config_json["analog_camera_invert_mode"] = zelda64::get_analog_camera_invert_mode();
     config_json["debug_mode"] = zelda64::get_debug_mode_enabled();
+    config_json["save_states_mode"] = zelda64::get_save_states_mode();
+    config_json["save_state_notifications_mode"] = zelda64::get_save_state_notifications_mode();
 
     return save_json_with_backups(path, config_json);
 }
@@ -271,6 +262,8 @@ void set_general_settings_from_json(const nlohmann::json& config_json) {
     zelda64::set_invert_y_axis_mode(from_or_default(config_json, "invert_y_axis_mode", zelda64::AimInvertMode::On));
     zelda64::set_analog_camera_invert_mode(from_or_default(config_json, "analog_camera_invert_mode", zelda64::AimInvertMode::On));
     zelda64::set_debug_mode_enabled(from_or_default(config_json, "debug_mode", false));
+    zelda64::set_save_states_mode(from_or_default(config_json, "save_states_mode", zelda64::SaveStatesMode::Off));
+    zelda64::set_save_state_notifications_mode(from_or_default(config_json, "save_state_notifications_mode", zelda64::SaveStateNotificationsMode::On));
 }
 
 bool load_general_config(const std::filesystem::path& path) {
@@ -369,7 +362,6 @@ void reset_graphics_options() {
     new_config.developer_mode = developer_mode_default;
     ultramodern::renderer::set_graphics_config(new_config);
     zelda64::renderer::set_stereo_settings({});
-    zelda64::set_save_states_enabled(false);
 }
 
 bool save_graphics_config(const std::filesystem::path& path) {
@@ -387,7 +379,6 @@ bool save_graphics_config(const std::filesystem::path& path) {
         {"ghost_black_floor", stereo.ghost_black_floor},
         {"gamma", stereo.gamma},
     };
-    config_json["save_states_enabled"] = zelda64::get_save_states_enabled();
     return save_json_with_backups(path, config_json);
 }
 
@@ -415,7 +406,6 @@ bool load_graphics_config(const std::filesystem::path& path) {
         stereo.gamma = from_or_default(*stereo_it, "gamma", stereo.gamma);
     }
     zelda64::renderer::set_stereo_settings(stereo);
-    zelda64::set_save_states_enabled(from_or_default(config_json, "save_states_enabled", false));
     return true;
 }
 

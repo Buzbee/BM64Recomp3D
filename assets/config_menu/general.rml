@@ -37,7 +37,7 @@
                                 data-checked="background_input_mode"
                                 value="On"
                                 id="bg_input_enabled"
-                                style="nav-up: #joystick_deadzone_input"
+                                style="nav-up: #joystick_deadzone_input; nav-down: #save_states_mode_on"
                             />
                             <label class="config-option__tab-label" for="bg_input_enabled">On</label>
 
@@ -49,9 +49,69 @@
                                 data-checked="background_input_mode"
                                 value="Off"
                                 id="bg_input_disabled"
-                                style="nav-up: #joystick_deadzone_input"
+                                style="nav-up: #joystick_deadzone_input; nav-down: #save_states_mode_off"
                             />
                             <label class="config-option__tab-label" for="bg_input_disabled">Off</label>
+                        </div>
+                    </div>
+
+                    <!-- Save States -->
+                    <div class="config-option" data-event-mouseover="set_cur_config_index(10)">
+                        <label class="config-option__title">Save States</label>
+                        <div class="config-option__list">
+                            <input
+                                type="radio"
+                                data-event-blur="set_cur_config_index(-1)"
+                                data-event-focus="set_cur_config_index(10)"
+                                name="save_states_mode"
+                                data-checked="save_states_mode"
+                                value="On"
+                                id="save_states_mode_on"
+                                style="nav-up: #bg_input_enabled; nav-down: #save_state_notifications_mode_on"
+                            />
+                            <label class="config-option__tab-label" for="save_states_mode_on">On</label>
+
+                            <input
+                                type="radio"
+                                data-event-blur="set_cur_config_index(-1)"
+                                data-event-focus="set_cur_config_index(10)"
+                                name="save_states_mode"
+                                data-checked="save_states_mode"
+                                value="Off"
+                                id="save_states_mode_off"
+                                style="nav-up: #bg_input_disabled; nav-down: #save_state_notifications_mode_off"
+                            />
+                            <label class="config-option__tab-label" for="save_states_mode_off">Off</label>
+                        </div>
+                    </div>
+
+                    <!-- Save State Notifications -->
+                    <div class="config-option" data-event-mouseover="set_cur_config_index(11)">
+                        <label class="config-option__title">Save State Notifications</label>
+                        <div class="config-option__list">
+                            <input
+                                type="radio"
+                                data-event-blur="set_cur_config_index(-1)"
+                                data-event-focus="set_cur_config_index(11)"
+                                name="save_state_notifications_mode"
+                                data-checked="save_state_notifications_mode"
+                                value="On"
+                                id="save_state_notifications_mode_on"
+                                style="nav-up: #save_states_mode_on"
+                            />
+                            <label class="config-option__tab-label" for="save_state_notifications_mode_on">On</label>
+
+                            <input
+                                type="radio"
+                                data-event-blur="set_cur_config_index(-1)"
+                                data-event-focus="set_cur_config_index(11)"
+                                name="save_state_notifications_mode"
+                                data-checked="save_state_notifications_mode"
+                                value="Off"
+                                id="save_state_notifications_mode_off"
+                                style="nav-up: #save_states_mode_off"
+                            />
+                            <label class="config-option__tab-label" for="save_state_notifications_mode_off">Off</label>
                         </div>
                     </div>
                 </div>
@@ -93,6 +153,15 @@
                     <p data-if="cur_config_index == 8">
                         Uses the save file's Custom Bomberman in adventure mode.
                         <br/>
+                    </p>
+                    <p data-if="cur_config_index == 10">
+                        Save states, as in an emulator, to try a risky part again. <b>F5</b> saves the game to the current slot, <b>F7</b> loads it back and <b>F6</b> picks the next slot (1 to 9). A state is a file in the savestates folder beside the settings. It holds the game's memory, its threads and its clock, not the game's own save file, and what the patches remember from the last frame is not in it, so the first frame after a load can be off.
+                        <br />
+                        <br />
+                        <b>On:</b> the keys work. <b>Off:</b> nothing, as in the game.
+                    </p>
+                    <p data-if="cur_config_index == 11">
+                        Shows a line in the top left corner when a save state is saved or loaded and when another slot is picked. With <b>Off</b> they are not shown; a line saying one could not be saved or loaded still is.
                     </p>
                     <p data-if="cur_config_index == 9">
                         Inverts the camera controls for the analog camera if it's enabled. <b>None</b> is the default.

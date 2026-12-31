@@ -116,8 +116,6 @@ namespace recompui {
     );
     void close_prompt();
     bool is_prompt_open();
-    void register_mod_file_extension(const std::string& extension);
-    void register_mod_scan_callback(std::function<void()> callback);
     void update_mod_list(bool scan_mods = true);
     void process_game_started();
 

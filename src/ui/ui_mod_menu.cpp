@@ -1,4 +1,5 @@
-﻿#include "ui_mod_menu.h"
+﻿#include "zelda_gliden64_packs.h"
+#include "ui_mod_menu.h"
 #include "ui_utils.h"
 #include "recomp_ui.h"
 #include "zelda_support.h"
@@ -17,12 +18,6 @@
 // - Add hover and active state for mod entries.
 
 namespace recompui {
-
-static std::function<void()> mod_scan_callback;
-
-void register_mod_scan_callback(std::function<void()> callback) {
-    mod_scan_callback = std::move(callback);
-}
 
 static std::string generate_thumbnail_src_for_mod(const std::string &mod_id) {
     return "?/mods/" + mod_id + "/thumb";
@@ -258,9 +253,8 @@ void ModMenu::refresh_mods(bool scan_mods) {
     }
 
     if (scan_mods) {
-        if (mod_scan_callback) {
-            mod_scan_callback();
-        }
+        // A GLideN64 texture pack (.htc, .hts) in the mods folder is asked about (src/game/gliden64_packs.cpp), once the menu has the controls.
+        zelda64::texture_packs::unpack_gliden64_packs();
         recomp::mods::scan_mods();
     }
     mod_details = recomp::mods::get_all_mod_details(game_mod_id);

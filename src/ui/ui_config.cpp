@@ -17,7 +17,6 @@
 
 ultramodern::renderer::GraphicsConfig new_options;
 zelda64::renderer::StereoSettings new_stereo_options;
-bool new_save_states_enabled = false;
 Rml::DataModelHandle nav_help_model_handle;
 Rml::DataModelHandle general_model_handle;
 Rml::DataModelHandle controls_model_handle;
@@ -207,7 +206,6 @@ extern SDL_Window* window;
 void apply_graphics_config(void) {
     ultramodern::renderer::set_graphics_config(new_options);
     zelda64::renderer::set_stereo_settings(new_stereo_options);
-    zelda64::set_save_states_enabled(new_save_states_enabled);
 #if defined(__linux__) // TODO: Remove once RT64 gets native fullscreen support on Linux
     if (new_options.wm_option == ultramodern::renderer::WindowMode::Fullscreen) {
         SDL_SetWindowFullscreen(window,SDL_WINDOW_FULLSCREEN_DESKTOP);
@@ -219,8 +217,7 @@ void apply_graphics_config(void) {
 
 void close_config_menu() {
     if (ultramodern::renderer::get_graphics_config() != new_options ||
-        zelda64::renderer::get_stereo_settings() != new_stereo_options ||
-        zelda64::get_save_states_enabled() != new_save_states_enabled) {
+        zelda64::renderer::get_stereo_settings() != new_stereo_options) {
         recompui::open_choice_prompt(
             "Graphics options have changed",
             "Would you like to apply or discard the changes?",
@@ -234,7 +231,6 @@ void close_config_menu() {
             []() {
                 new_options = ultramodern::renderer::get_graphics_config();
                 new_stereo_options = zelda64::renderer::get_stereo_settings();
-                new_save_states_enabled = zelda64::get_save_states_enabled();
                 graphics_model_handle.DirtyAllVariables();
                 close_config_menu_impl();
             },
@@ -278,6 +274,8 @@ struct ControlOptionsContext {
     zelda64::RadioBoxMode radio_comm_box_mode;
     zelda64::AimInvertMode invert_y_axis_mode;
     zelda64::AimInvertMode analog_camera_invert_mode;
+    zelda64::SaveStatesMode save_states_mode;
+    zelda64::SaveStateNotificationsMode save_state_notifications_mode;
 };
 
 ControlOptionsContext control_options_context;
@@ -323,6 +321,28 @@ void recomp::set_joystick_deadzone(int deadzone) {
     control_options_context.joystick_deadzone = deadzone;
     if (general_model_handle) {
         general_model_handle.DirtyVariable("joystick_deadzone");
+    }
+}
+
+zelda64::SaveStatesMode zelda64::get_save_states_mode() {
+    return control_options_context.save_states_mode;
+}
+
+void zelda64::set_save_states_mode(zelda64::SaveStatesMode mode) {
+    control_options_context.save_states_mode = mode;
+    if (general_model_handle) {
+        general_model_handle.DirtyVariable("save_states_mode");
+    }
+}
+
+zelda64::SaveStateNotificationsMode zelda64::get_save_state_notifications_mode() {
+    return control_options_context.save_state_notifications_mode;
+}
+
+void zelda64::set_save_state_notifications_mode(zelda64::SaveStateNotificationsMode mode) {
+    control_options_context.save_state_notifications_mode = mode;
+    if (general_model_handle) {
+        general_model_handle.DirtyVariable("save_state_notifications_mode");
     }
 }
 
@@ -785,7 +805,6 @@ public:
         ultramodern::sleep_milliseconds(50);
         new_options = ultramodern::renderer::get_graphics_config();
         new_stereo_options = zelda64::renderer::get_stereo_settings();
-        new_save_states_enabled = zelda64::get_save_states_enabled();
         bind_config_list_events(constructor);
 
         constructor.BindFunc("res_option",
@@ -811,14 +830,6 @@ public:
         bind_stereo_value(constructor, "stereo_ghost_contrast", &new_stereo_options.ghost_contrast);
         bind_stereo_value(constructor, "stereo_ghost_black_floor", &new_stereo_options.ghost_black_floor);
         bind_stereo_value(constructor, "stereo_gamma", &new_stereo_options.gamma);
-        constructor.BindFunc("save_states_enabled",
-            [](Rml::Variant& out) {
-                out = new_save_states_enabled;
-            },
-            [](const Rml::Variant& in) {
-                new_save_states_enabled = in.Get<bool>();
-                graphics_model_handle.DirtyVariable("options_changed");
-            });
         constructor.BindFunc("rr_manual_value",
             [](Rml::Variant& out) {
                 out = new_options.rr_manual_value;
@@ -849,8 +860,7 @@ public:
         constructor.BindFunc("options_changed",
             [](Rml::Variant& out) {
                 out = (ultramodern::renderer::get_graphics_config() != new_options ||
-                    zelda64::renderer::get_stereo_settings() != new_stereo_options ||
-                    zelda64::get_save_states_enabled() != new_save_states_enabled);
+                    zelda64::renderer::get_stereo_settings() != new_stereo_options);
             });
         constructor.BindFunc("ds_info",
             [](Rml::Variant& out) {
@@ -1116,6 +1126,8 @@ public:
         constructor.Bind("joystick_deadzone", &control_options_context.joystick_deadzone);
         bind_option(constructor, "targeting_mode", &control_options_context.targeting_mode);
         bind_option(constructor, "background_input_mode", &control_options_context.background_input_mode);
+        bind_option(constructor, "save_states_mode", &control_options_context.save_states_mode);
+        bind_option(constructor, "save_state_notifications_mode", &control_options_context.save_state_notifications_mode);
         bind_option(constructor, "film_grain_mode", &control_options_context.film_grain_mode);
         bind_option(constructor, "radio_comm_box_mode", &control_options_context.radio_comm_box_mode);
         bind_option(constructor, "invert_y_axis_mode", &control_options_context.invert_y_axis_mode);

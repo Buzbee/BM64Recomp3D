@@ -358,13 +358,6 @@
                         </div>
                     </div>
 
-                    <div class="config-option" data-event-mouseover="set_cur_config_index(16)">
-                        <label class="config-option__title">Save States</label>
-                        <div class="config-option__list">
-                            <input type="checkbox" id="save_states_enabled" data-checked="save_states_enabled" style="nav-up:#stereo_gamma; nav-down:#apply_button" />
-                            <label class="config-option__tab-label" for="save_states_enabled">Enabled</label>
-                        </div>
-                    </div>
 
                 </div>
                 <div class="config__wrapper">
@@ -443,7 +436,7 @@
                         data-attrif-disabled="!options_changed"
                         onclick="apply_options"
                         id="apply_button"
-                        style="nav-up:#save_states_enabled"
+                        style="nav-up:#stereo_gamma"
                     >
                         <div class="button__label">Apply<span class="prompt-font-sm">{{gfx_help__apply}}</span></div>
                     </button>
