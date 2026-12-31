@@ -360,7 +360,55 @@
                         </div>
                     </div>
 
+                    <div class="config-option" data-event-mouseover="set_cur_config_index(16)">
+                        <label class="config-option__title">Save States</label>
+                        <div class="config-option__list">
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(16)" name="save_states_mode" data-checked="save_states_mode" value="On" id="save_states_mode_on" />
+                            <label class="config-option__tab-label" for="save_states_mode_on">On</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(16)" name="save_states_mode" data-checked="save_states_mode" value="Off" id="save_states_mode_off" />
+                            <label class="config-option__tab-label" for="save_states_mode_off">Off</label>
+                        </div>
+                    </div>
 
+                    <div class="config-option" data-event-mouseover="set_cur_config_index(17)">
+                        <label class="config-option__title">Save State Notifications</label>
+                        <div class="config-option__list">
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(17)" name="save_state_notifications_mode" data-checked="save_state_notifications_mode" value="On" id="save_state_notifications_mode_on" />
+                            <label class="config-option__tab-label" for="save_state_notifications_mode_on">On</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(17)" name="save_state_notifications_mode" data-checked="save_state_notifications_mode" value="Off" id="save_state_notifications_mode_off" />
+                            <label class="config-option__tab-label" for="save_state_notifications_mode_off">Off</label>
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-event-mouseover="set_cur_config_index(18)">
+                        <label class="config-option__title">Save State Combo</label>
+                        <div class="config-option__list">
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(18)" name="save_state_combo" data-checked="save_state_combo" value="Together" id="save_state_combo_together" />
+                            <label class="config-option__tab-label" for="save_state_combo_together">Together</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(18)" name="save_state_combo" data-checked="save_state_combo" value="HoldFirst" id="save_state_combo_hold_first" />
+                            <label class="config-option__tab-label" for="save_state_combo_hold_first">Hold First</label>
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-event-mouseover="set_cur_config_index(19)">
+                        <label class="config-option__title">Load State Combo</label>
+                        <div class="config-option__list">
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(19)" name="load_state_combo" data-checked="load_state_combo" value="Together" id="load_state_combo_together" />
+                            <label class="config-option__tab-label" for="load_state_combo_together">Together</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(19)" name="load_state_combo" data-checked="load_state_combo" value="HoldFirst" id="load_state_combo_hold_first" />
+                            <label class="config-option__tab-label" for="load_state_combo_hold_first">Hold First</label>
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-event-mouseover="set_cur_config_index(20)">
+                        <label class="config-option__title">Next Slot Combo</label>
+                        <div class="config-option__list">
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(20)" name="next_slot_combo" data-checked="next_slot_combo" value="Together" id="next_slot_combo_together" />
+                            <label class="config-option__tab-label" for="next_slot_combo_together">Together</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(20)" name="next_slot_combo" data-checked="next_slot_combo" value="HoldFirst" id="next_slot_combo_hold_first" />
+                            <label class="config-option__tab-label" for="next_slot_combo_hold_first">Hold First</label>
+                        </div>
+                    </div>
                 </div>
                 <div class="config__wrapper">
                     <p data-if="cur_config_index == 0">
@@ -422,6 +470,24 @@
                     </p>
                     <p data-if="cur_config_index == 15">
                         Adjusts stereo output gamma.
+                    </p>
+                    <p data-if="cur_config_index == 16">
+                        Save states, as in an emulator, to try a risky part again. <b>F5</b> saves the game to the current slot, <b>F7</b> loads it back and <b>F6</b> picks the next slot (1 to 9). A state is a file in the savestates folder beside the settings. It holds the game's memory, its threads and its clock, not the game's own save file, and what the patches remember from the last frame is not in it, so the first frame after a load can be off.
+                        <br />
+                        <br />
+                        <b>On:</b> the keys work. <b>Off:</b> nothing, as in the game.
+                    </p>
+                    <p data-if="cur_config_index == 17">
+                        Shows a line in the top left corner when a save state is saved or loaded and when another slot is picked. With <b>Off</b> they are not shown; a line saying one could not be saved or loaded still is.
+                    </p>
+                    <p data-if="cur_config_index == 18">
+                        How the controller combo is pressed, when both controller slots of the action are bound in the Controls tab. <b>Together:</b> both buttons go down at the same time. <b>Hold First:</b> hold the first button, then press the second. One button alone just presses it.
+                    </p>
+                    <p data-if="cur_config_index == 19">
+                        How the controller combo is pressed, when both controller slots of the action are bound in the Controls tab. <b>Together:</b> both buttons go down at the same time. <b>Hold First:</b> hold the first button, then press the second. One button alone just presses it.
+                    </p>
+                    <p data-if="cur_config_index == 20">
+                        How the controller combo is pressed, when both controller slots of the action are bound in the Controls tab. <b>Together:</b> both buttons go down at the same time. <b>Hold First:</b> hold the first button, then press the second. One button alone just presses it.
                     </p>
                     <p data-if="cur_config_index == 16">
                         Enables save states. Use the Controls tab to bind Save State, Load State, and Next Save State Slot. The default keyboard shortcuts are F5, F7, and F6; the default controller bindings are both triggers, both bumpers, and left-stick click plus D-pad right.

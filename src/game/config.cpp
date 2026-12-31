@@ -246,6 +246,9 @@ bool save_general_config(const std::filesystem::path& path) {
     config_json["debug_mode"] = zelda64::get_debug_mode_enabled();
     config_json["save_states_mode"] = zelda64::get_save_states_mode();
     config_json["save_state_notifications_mode"] = zelda64::get_save_state_notifications_mode();
+    config_json["save_state_combo"] = zelda64::get_save_state_combo_mode(0);
+    config_json["load_state_combo"] = zelda64::get_save_state_combo_mode(1);
+    config_json["next_slot_combo"] = zelda64::get_save_state_combo_mode(2);
 
     return save_json_with_backups(path, config_json);
 }
@@ -264,6 +267,9 @@ void set_general_settings_from_json(const nlohmann::json& config_json) {
     zelda64::set_debug_mode_enabled(from_or_default(config_json, "debug_mode", false));
     zelda64::set_save_states_mode(from_or_default(config_json, "save_states_mode", zelda64::SaveStatesMode::Off));
     zelda64::set_save_state_notifications_mode(from_or_default(config_json, "save_state_notifications_mode", zelda64::SaveStateNotificationsMode::On));
+    zelda64::set_save_state_combo_mode(0, from_or_default(config_json, "save_state_combo", zelda64::SaveStateComboMode::Together));
+    zelda64::set_save_state_combo_mode(1, from_or_default(config_json, "load_state_combo", zelda64::SaveStateComboMode::Together));
+    zelda64::set_save_state_combo_mode(2, from_or_default(config_json, "next_slot_combo", zelda64::SaveStateComboMode::Together));
 }
 
 bool load_general_config(const std::filesystem::path& path) {

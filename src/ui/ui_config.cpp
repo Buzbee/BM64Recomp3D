@@ -1,5 +1,6 @@
 #include "recomp_ui.h"
 #include "ui_rml_hacks.hpp"
+#include "zelda_config_nav.h"
 #include "recomp_input.h"
 #include "zelda_sound.h"
 #include "zelda_config.h"
@@ -277,6 +278,7 @@ struct ControlOptionsContext {
     zelda64::AimInvertMode analog_camera_invert_mode;
     zelda64::SaveStatesMode save_states_mode;
     zelda64::SaveStateNotificationsMode save_state_notifications_mode;
+    zelda64::SaveStateComboMode save_state_combos[3];
 };
 
 ControlOptionsContext control_options_context;
@@ -325,14 +327,25 @@ void recomp::set_joystick_deadzone(int deadzone) {
     }
 }
 
+zelda64::SaveStateComboMode zelda64::get_save_state_combo_mode(int action) {
+    return control_options_context.save_state_combos[action];
+}
+
+void zelda64::set_save_state_combo_mode(int action, zelda64::SaveStateComboMode mode) {
+    control_options_context.save_state_combos[action] = mode;
+    if (graphics_model_handle) {
+        graphics_model_handle.DirtyAllVariables();
+    }
+}
+
 zelda64::SaveStatesMode zelda64::get_save_states_mode() {
     return control_options_context.save_states_mode;
 }
 
 void zelda64::set_save_states_mode(zelda64::SaveStatesMode mode) {
     control_options_context.save_states_mode = mode;
-    if (general_model_handle) {
-        general_model_handle.DirtyVariable("save_states_mode");
+    if (graphics_model_handle) {
+        graphics_model_handle.DirtyVariable("save_states_mode");
     }
 }
 
@@ -342,8 +355,8 @@ zelda64::SaveStateNotificationsMode zelda64::get_save_state_notifications_mode()
 
 void zelda64::set_save_state_notifications_mode(zelda64::SaveStateNotificationsMode mode) {
     control_options_context.save_state_notifications_mode = mode;
-    if (general_model_handle) {
-        general_model_handle.DirtyVariable("save_state_notifications_mode");
+    if (graphics_model_handle) {
+        graphics_model_handle.DirtyVariable("save_state_notifications_mode");
     }
 }
 
@@ -813,6 +826,14 @@ public:
                 if (!recompui::is_prompt_open() && event.GetId() == Rml::EventId::Keydown) {
                     auto key = event.GetParameter<Rml::Input::KeyIdentifier>("key_identifier", Rml::Input::KeyIdentifier::KI_UNKNOWN);
                     switch (key) {
+                        case Rml::Input::KeyIdentifier::KI_UP:
+                        case Rml::Input::KeyIdentifier::KI_DOWN:
+                            if (zelda64::config_nav_vertical(recompui::get_config_tabset(),
+                                    event.GetTargetElement(), key == Rml::Input::KeyIdentifier::KI_DOWN)) {
+                                // RmlUi's own navigation is the default action, which a stopped event doesn't get.
+                                event.StopPropagation();
+                            }
+                            break;
                         case Rml::Input::KeyIdentifier::KI_ESCAPE:
                             close_config_menu();
                             break;
@@ -946,6 +967,12 @@ public:
         bind_option(constructor, "hr_option", &new_options.hr_option);
         bind_option(constructor, "msaa_option", &new_options.msaa_option);
         bind_option(constructor, "rr_option", &new_options.rr_option);
+        // Save states are the game's own settings (general.json): they apply as they are picked, without Apply.
+        bind_option(constructor, "save_states_mode", &control_options_context.save_states_mode);
+        bind_option(constructor, "save_state_notifications_mode", &control_options_context.save_state_notifications_mode);
+        bind_option(constructor, "save_state_combo", &control_options_context.save_state_combos[0]);
+        bind_option(constructor, "load_state_combo", &control_options_context.save_state_combos[1]);
+        bind_option(constructor, "next_slot_combo", &control_options_context.save_state_combos[2]);
         // Leia SR is a Windows display (lib/SR-lib), so only its builds list it.
         constructor.BindFunc("stereo_leia_offered", [](Rml::Variant& out) {
 #ifdef _WIN32
@@ -1259,8 +1286,6 @@ public:
         constructor.Bind("joystick_deadzone", &control_options_context.joystick_deadzone);
         bind_option(constructor, "targeting_mode", &control_options_context.targeting_mode);
         bind_option(constructor, "background_input_mode", &control_options_context.background_input_mode);
-        bind_option(constructor, "save_states_mode", &control_options_context.save_states_mode);
-        bind_option(constructor, "save_state_notifications_mode", &control_options_context.save_state_notifications_mode);
         bind_option(constructor, "film_grain_mode", &control_options_context.film_grain_mode);
         bind_option(constructor, "radio_comm_box_mode", &control_options_context.radio_comm_box_mode);
         bind_option(constructor, "invert_y_axis_mode", &control_options_context.invert_y_axis_mode);
