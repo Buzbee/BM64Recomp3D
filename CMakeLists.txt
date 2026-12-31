@@ -85,7 +85,15 @@ foreach(RT64_PATCH IN LISTS RT64_LOCAL_PATCHES)
     endif()
 endforeach()
 
+# Leia SR (Simulated Reality) glasses-free output, Windows only: RT64's weaver over lib/SR-lib's wrapper of the SDK. The
+# SR runtime stays in the player's SR Platform install, and its DLLs are delay-loaded (below).
+add_subdirectory(${CMAKE_SOURCE_DIR}/lib/SR-lib ${CMAKE_BINARY_DIR}/SR-lib)
+
 add_subdirectory(${CMAKE_SOURCE_DIR}/lib/rt64 ${CMAKE_BINARY_DIR}/rt64)
+if (SRLIB_FOUND)
+    target_compile_definitions(rt64 PUBLIC LEIASR_SUPPORTED=1)
+    target_link_libraries(rt64 SRLib::SR)
+endif()
 
 # set(BUILD_SHARED_LIBS_SAVED "${BUILD_SHARED_LIBS}")
 set(BUILD_SHARED_LIBS OFF)
@@ -321,6 +329,11 @@ endif()
 if (MSVC)
     # Disable identical code folding, since this breaks mod function patching as multiple functions can get merged into one.
     target_link_options(BM64Recompiled PRIVATE /OPT:NOICF)
+
+    # The exe starts on machines without the SR Platform.
+    if (SRLIB_FOUND)
+        srlib_apply_delayload(BM64Recompiled)
+    endif()
 elseif (APPLE)
     # Use a wrapper around ld64 that respects segprot's `max_prot` value in order
     # to make our executable memory writable (required for mod function patching)

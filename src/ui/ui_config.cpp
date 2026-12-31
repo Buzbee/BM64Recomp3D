@@ -1,4 +1,5 @@
 #include "recomp_ui.h"
+#include "ui_rml_hacks.hpp"
 #include "recomp_input.h"
 #include "zelda_sound.h"
 #include "zelda_config.h"
@@ -665,6 +666,111 @@ Rml::Element* recompui::get_child_by_tag(Rml::Element* parent, const std::string
     return nullptr;
 }
 
+// Where the controller goes between the tab bar and the showing tab: Down from the tabs to its first control, Up from the
+// tabs to its last, and Down from its last row back to its first. Set on every tab, since the focused tab need not be the
+// showing one: the automatic navigation does not find the sliders from the tabs, and picks Apply before the Graphics rows.
+// (The Mods tab's is set from its list, ui_mod_menu.cpp.)
+static Rml::Element* find_last_focusable_element(Rml::Element* element) {
+    if (element->GetId() == "apply_button") {
+        return nullptr;
+    }
+
+    RecompRml::CanFocus can_focus = RecompRml::CanFocusElement(element);
+    if (can_focus == RecompRml::CanFocus::Yes) {
+        return element;
+    }
+
+    for (int i = element->GetNumChildren() - 1; i >= 0; i--) {
+        if (Rml::Element* focusable = find_last_focusable_element(element->GetChild(i))) {
+            return focusable;
+        }
+    }
+    return nullptr;
+}
+
+static void set_nav_down_for_focusable_elements(Rml::Element* element, const Rml::Property& nav_down) {
+    if (RecompRml::CanFocusElement(element) == RecompRml::CanFocus::Yes) {
+        element->SetProperty(Rml::PropertyId::NavDown, nav_down);
+    }
+    for (int i = 0; i < element->GetNumChildren(); i++) {
+        set_nav_down_for_focusable_elements(element->GetChild(i), nav_down);
+    }
+}
+
+static void set_config_tabset_last_row_nav(int tab_index, const char* first_target) {
+    Rml::ElementTabSet* tabset = recompui::get_config_tabset();
+    Rml::Element* tabs = recompui::get_child_by_tag(tabset, "tabs");
+    Rml::Element* panels = recompui::get_child_by_tag(tabset, "panels");
+    if (tabs == nullptr || panels == nullptr || tab_index < 0 || tab_index >= panels->GetNumChildren()) {
+        return;
+    }
+
+    Rml::Element* last = find_last_focusable_element(panels->GetChild(tab_index));
+    if (last == nullptr) {
+        for (int i = 0; i < tabs->GetNumChildren(); i++) {
+            tabs->GetChild(i)->SetProperty(Rml::PropertyId::NavUp, Rml::Style::Nav::Auto);
+        }
+        return;
+    }
+
+    Rml::Element* last_row = last->Closest(".config-option");
+    if (last_row == nullptr) {
+        last_row = last->Closest(".control-option");
+    }
+    if (first_target != nullptr) {
+        set_nav_down_for_focusable_elements(
+            last_row != nullptr ? last_row : last,
+            Rml::Property{ Rml::String(first_target), Rml::Unit::STRING });
+    }
+
+    std::string last_id = last->GetId();
+    if (last_id.empty()) {
+        last_id = "config_tab_last_" + std::to_string(tab_index);
+        last->SetId(last_id);
+    }
+    const Rml::Property nav_up{ Rml::String("#") + last_id, Rml::Unit::STRING };
+    for (int i = 0; i < tabs->GetNumChildren(); i++) {
+        tabs->GetChild(i)->SetProperty(Rml::PropertyId::NavUp, nav_up);
+    }
+}
+
+static void set_config_tabset_first_row_nav(int tab_index) {
+    const char* target = nullptr;
+    if (tab_index == recompui::config_tab_to_index(recompui::ConfigTab::General)) {
+        target = "#joystick_deadzone_input";
+    }
+    else if (tab_index == recompui::config_tab_to_index(recompui::ConfigTab::Controls)) {
+        target = "#cont_kb_toggle";
+    }
+    else if (tab_index == recompui::config_tab_to_index(recompui::ConfigTab::Graphics)) {
+        target = "#res_original";
+    }
+    else if (tab_index == recompui::config_tab_to_index(recompui::ConfigTab::Sound)) {
+        target = "#main_volume_input";
+    }
+    else if (tab_index == recompui::config_tab_to_index(recompui::ConfigTab::Cheats)) {
+        target = "#moonjump_enabled";
+    }
+    else if (tab_index == recompui::config_tab_to_index(recompui::ConfigTab::Debug)) {
+        target = "#area_index_select";
+    }
+
+    Rml::ElementTabSet* tabset = recompui::get_config_tabset();
+    Rml::Element* tabs = recompui::get_child_by_tag(tabset, "tabs");
+    if (tabs == nullptr) {
+        return;
+    }
+    for (int i = 0; i < tabs->GetNumChildren(); i++) {
+        if (target != nullptr) {
+            tabs->GetChild(i)->SetProperty(Rml::PropertyId::NavDown, Rml::Property{ Rml::String(target), Rml::Unit::STRING });
+        }
+        else {
+            tabs->GetChild(i)->SetProperty(Rml::PropertyId::NavDown, Rml::Style::Nav::Auto);
+        }
+    }
+    set_config_tabset_last_row_nav(tab_index, target);
+}
+
 class ConfigTabsetListener : public Rml::EventListener {
     void ProcessEvent(Rml::Event& event) override {
         if (event.GetId() == Rml::EventId::Tabchange) {
@@ -674,14 +780,7 @@ class ConfigTabsetListener : public Rml::EventListener {
                 recompui::set_config_tabset_mod_nav();
             }
             else {
-                Rml::ElementTabSet* tabset = recompui::get_config_tabset();
-                Rml::Element* tabs = recompui::get_child_by_tag(tabset, "tabs");
-                if (tabs != nullptr) {
-                    size_t num_children = tabs->GetNumChildren();
-                    for (size_t i = 0; i < num_children; i++) {
-                        tabs->GetChild(i)->SetProperty(Rml::PropertyId::NavDown, Rml::Style::Nav::Auto);
-                    }
-                }
+                set_config_tabset_first_row_nav(tab_index);
             }
         }
     }
@@ -701,6 +800,7 @@ public:
 		config_context = recompui::create_context(zelda64::get_asset_path("config_menu.rml"));
         recompui::update_mod_list(false);
         recompui::get_config_tabset()->AddEventListener(Rml::EventId::Tabchange, &config_tabset_listener);
+        set_config_tabset_first_row_nav(recompui::config_tab_to_index(recompui::ConfigTab::General));
     }
     void register_events(recompui::UiEventListenerInstancer& listener) override {
         recompui::register_event(listener, "apply_options",
@@ -784,10 +884,35 @@ public:
     void bind_config_list_events(Rml::DataModelConstructor &constructor) {
         constructor.BindEventCallback("set_cur_config_index",
             [](Rml::DataModelHandle model_handle, Rml::Event& event, const Rml::VariantList& inputs) {
-                int option_index = inputs.at(0).Get<size_t>();
+                int option_index = inputs.at(0).Get<int>();
                 // watch for mouseout being overzealous during event bubbling, only clear if the event's attached element matches the current
                 if (option_index == -1 && event.GetType() == "mouseout" && event.GetCurrentElement() != event.GetTargetElement()) {
                     return;
+                }
+                if (event.GetId() == Rml::EventId::Focus) {
+                    Rml::Element* option = event.GetTargetElement()->Closest(".config-option");
+                    if (option == nullptr) {
+                        option = event.GetTargetElement();
+                    }
+                    option->ScrollIntoView(Rml::ScrollIntoViewOptions{
+                        Rml::ScrollAlignment::Nearest,
+                        Rml::ScrollAlignment::Nearest
+                    });
+                }
+                if (event.GetId() == Rml::EventId::Focus || event.GetId() == Rml::EventId::Blur) {
+                    Rml::Element* option = event.GetTargetElement()->Closest(".config-option");
+                    if (option != nullptr) {
+                        Rml::Element* title = option->QuerySelector(".config-option__title");
+                        if (title != nullptr) {
+                            title->SetClass("config-option__title--focused", event.GetId() == Rml::EventId::Focus);
+                        }
+                    }
+                    Rml::ElementDocument* document = event.GetTargetElement()->GetOwnerDocument();
+                    Rml::Element* stereo_title = document != nullptr ? document->GetElementById("stereo_mode_title") : nullptr;
+                    if (stereo_title != nullptr) {
+                        bool focused_below_stereo_mode = event.GetId() == Rml::EventId::Focus && option_index >= 8 && option_index <= 15;
+                        stereo_title->SetClass("config-option__title--focused", focused_below_stereo_mode);
+                    }
                 }
                 focused_config_option_index = option_index;
                 model_handle.DirtyVariable("cur_config_index");
@@ -821,6 +946,14 @@ public:
         bind_option(constructor, "hr_option", &new_options.hr_option);
         bind_option(constructor, "msaa_option", &new_options.msaa_option);
         bind_option(constructor, "rr_option", &new_options.rr_option);
+        // Leia SR is a Windows display (lib/SR-lib), so only its builds list it.
+        constructor.BindFunc("stereo_leia_offered", [](Rml::Variant& out) {
+#ifdef _WIN32
+            out = true;
+#else
+            out = false;
+#endif
+        });
         bind_stereo_option(constructor, "stereo_mode", &new_stereo_options.mode);
         bind_stereo_value(constructor, "stereo_separation", &new_stereo_options.separation);
         bind_stereo_value(constructor, "stereo_convergence", &new_stereo_options.convergence);

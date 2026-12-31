@@ -22,3 +22,7 @@
 [submodule "lib/sf64"]
 	path = lib/sf64
 	url = https://github.com/sonicdcer/sf64.git
+[submodule "lib/SR-lib"]
+	path = lib/SR-lib
+	url = https://github.com/bo3b/SR-lib.git
+	branch = api_expansion

@@ -56,10 +56,10 @@ Any aspect ratio is supported, with most effects modded to work correctly in wid
 **Note**: Some animation quirks can be seen at the edges of the screen in certain cutscenes when using very wide aspect ratios.
 
 #### Stereoscopic 3D
-The graphics menu supports side-by-side, full side-by-side, cross-eye, top-and-bottom, interlaced, checkerboard, and anaglyph output. Separation, convergence, HUD depth, automatic convergence, ghosting reduction, and stereo gamma can be adjusted there. MSAA is temporarily disabled while stereo output is active and restored when it is turned off.
+The graphics menu supports side-by-side, full side-by-side, cross-eye, top-and-bottom, interlaced, checkerboard, and anaglyph output, and on Windows Leia SR glasses-free displays with the SR Platform installed. Separation, convergence, HUD depth, automatic convergence, ghosting reduction, and stereo gamma can be adjusted there. MSAA is temporarily disabled while stereo output is active and restored when it is turned off.
 
 #### Save States
-Enable save states in the Graphics menu, then use the Controls menu to bind **Save State**, **Load State**, and **Next Save State Slot**. The default keyboard shortcuts are **F5**, **F7**, and **F6**. Controller defaults are both triggers to save, both bumpers to load, and left-stick click plus D-pad right to select the next slot. Nine slots are stored in the `savestates` folder beside the settings.
+Turn **Save States** on in the General menu (it is off by default), then use the Controls menu to bind **Save State**, **Load State**, and **Next Save State Slot**. The default keyboard shortcuts are **F5**, **F7**, and **F6**. Controller defaults are both triggers to save, both bumpers to load, and left-stick click plus D-pad right to select the next slot. Nine slots are stored in the `savestates` folder beside the settings.
 
 Save states capture the game's runtime state and patch memory, but not the game's own save file. The first frame after loading may be rendered with stale graphics caches.
 

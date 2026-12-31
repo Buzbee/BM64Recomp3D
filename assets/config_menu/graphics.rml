@@ -269,28 +269,30 @@
                     </div>
 
                     <div class="config-option" data-event-mouseover="set_cur_config_index(7)">
-                        <label class="config-option__title">Stereoscopic 3D</label>
-                        <div class="config-option__list">
+                        <label class="config-option__title" id="stereo_mode_title">Stereoscopic 3D</label>
+                        <div class="config-option__list config-option__list--wrap">
                             <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="Off" id="stereo_off" style="nav-up:#hr_original; nav-down:#stereo_separation; nav-left:#stereo_anaglyph; nav-right:#stereo_sbs" />
                             <label class="config-option__tab-label" for="stereo_off">Off</label>
                             <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="SideBySide" id="stereo_sbs" style="nav-up:#hr_16_9; nav-down:#stereo_separation; nav-left:#stereo_off; nav-right:#stereo_sbs_full" />
-                            <label class="config-option__tab-label" for="stereo_sbs">Side by side</label>
+                            <label class="config-option__tab-label" for="stereo_sbs">SbS</label>
                             <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="SideBySideFull" id="stereo_sbs_full" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_sbs; nav-right:#stereo_cross_eye" />
-                            <label class="config-option__tab-label" for="stereo_sbs_full">Full SBS</label>
+                            <label class="config-option__tab-label" for="stereo_sbs_full">SbS (Full)</label>
                             <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="CrossEye" id="stereo_cross_eye" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_sbs_full; nav-right:#stereo_top_bottom" />
                             <label class="config-option__tab-label" for="stereo_cross_eye">Cross-eye</label>
                             <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="TopAndBottom" id="stereo_top_bottom" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_cross_eye; nav-right:#stereo_row" />
-                            <label class="config-option__tab-label" for="stereo_top_bottom">Top and bottom</label>
+                            <label class="config-option__tab-label" for="stereo_top_bottom">TaB</label>
                             <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="RowInterlaced" id="stereo_row" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_top_bottom; nav-right:#stereo_row_reversed" />
-                            <label class="config-option__tab-label" for="stereo_row">Row interlaced</label>
+                            <label class="config-option__tab-label" for="stereo_row">RowInt</label>
                             <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="RowInterlacedReversed" id="stereo_row_reversed" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_row; nav-right:#stereo_column" />
-                            <label class="config-option__tab-label" for="stereo_row_reversed">Reversed rows</label>
+                            <label class="config-option__tab-label" for="stereo_row_reversed">RowInt Rev.</label>
                             <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="ColumnInterlaced" id="stereo_column" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_row_reversed; nav-right:#stereo_checkerboard" />
-                            <label class="config-option__tab-label" for="stereo_column">Column interlaced</label>
+                            <label class="config-option__tab-label" for="stereo_column">ColInt</label>
                             <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="Checkerboard" id="stereo_checkerboard" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_column; nav-right:#stereo_anaglyph" />
-                            <label class="config-option__tab-label" for="stereo_checkerboard">Checkerboard</label>
+                            <label class="config-option__tab-label" for="stereo_checkerboard">Checker</label>
                             <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="Anaglyph" id="stereo_anaglyph" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_checkerboard; nav-right:#stereo_off" />
                             <label class="config-option__tab-label" for="stereo_anaglyph">Anaglyph</label>
+                            <input type="radio" data-if="stereo_leia_offered" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="LeiaSR" id="stereo_leia" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_anaglyph; nav-right:#stereo_off" />
+                            <label class="config-option__tab-label" data-if="stereo_leia_offered" for="stereo_leia">Leia SR</label>
                         </div>
                     </div>
 
@@ -395,7 +397,7 @@
                         Adjusts the placement of HUD elements to fit the selected aspect ratio. <b>Expand</b> will use the aspect ratio of the game's output window.
                     </p>
                     <p data-if="cur_config_index == 7">
-                        Selects the stereoscopic output format. <b>Side by side</b>, <b>Full SBS</b>, <b>Cross-eye</b>, <b>Top and bottom</b>, interlaced, checkerboard, and anaglyph modes are available. LeiaSR is omitted because this build does not include the required device runtime.
+                        Selects the stereoscopic output format. <b>SbS</b> and <b>SbS (Full)</b> (side by side), <b>Cross-eye</b>, <b>TaB</b> (top and bottom), <b>RowInt</b> and <b>ColInt</b> (row and column interlaced), <b>Checker</b> (checkerboard) and <b>Anaglyph</b> (red and cyan) are available, and on Windows <b>Leia SR</b> for Leia glasses-free displays with the SR Platform installed.
                     </p>
                     <p data-if="cur_config_index == 8">
                         Adjusts the distance between the left- and right-eye views. Higher values create a stronger 3D effect.

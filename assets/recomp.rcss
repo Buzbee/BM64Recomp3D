@@ -441,9 +441,15 @@ scrollbarhorizontal sliderbar {
   max-width: 1692.4444444444dp;
   height: 100%;
   margin: auto;
+  min-height: 0;
 }
 .centered-page__modal panels {
   flex: 1 1 100%;
+  min-height: 0;
+}
+.centered-page__modal panels > panel {
+  height: 100%;
+  min-height: 0;
 }
 
 .centered-page__controls {
@@ -718,6 +724,7 @@ scrollbarhorizontal sliderbar {
   height: 100%;
   border-bottom-right-radius: 16dp;
   border-bottom-left-radius: 16dp;
+  min-height: 0;
 }
 
 .config__wrapper {
@@ -765,6 +772,7 @@ scrollbarhorizontal sliderbar {
   height: 100%;
   border-radius: 0dp;
   text-align: left;
+  min-height: 0;
 }
 
 .config__header, .config__footer {
@@ -2520,4 +2528,18 @@ button {
   100% {
     background-color: #17D6E8;
   }
+}
+
+/* The settings list scrolls in its column, so the controller can reach the rows below the window. */
+.config__hz-wrapper > .config__wrapper {
+  overflow-y: auto;
+  min-height: 0;
+}
+/* The focused option's title. */
+.config-option__title--focused {
+  color: #F86039;
+}
+/* A long row of choices goes on to the next line. */
+.config-option__list--wrap {
+  flex-wrap: wrap;
 }
