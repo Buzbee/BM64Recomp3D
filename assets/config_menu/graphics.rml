@@ -271,7 +271,7 @@
                     <div class="config-option" data-event-mouseover="set_cur_config_index(7)">
                         <label class="config-option__title" id="stereo_mode_title">Stereoscopic 3D</label>
                         <div class="config-option__list config-option__list--wrap">
-                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="Off" id="stereo_off" style="nav-up:#hr_original; nav-down:#stereo_separation; nav-left:#stereo_anaglyph; nav-right:#stereo_sbs" />
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="Off" id="stereo_off" style="nav-up:#hr_original; nav-down:#stereo_separation; nav-left:#stereo_anaglyph; nav-right:#stereo_sbs" data-style-nav-left="stereo_leia_offered ? '#stereo_leia' : '#stereo_anaglyph'" />
                             <label class="config-option__tab-label" for="stereo_off">Off</label>
                             <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="SideBySide" id="stereo_sbs" style="nav-up:#hr_16_9; nav-down:#stereo_separation; nav-left:#stereo_off; nav-right:#stereo_sbs_full" />
                             <label class="config-option__tab-label" for="stereo_sbs">SbS</label>
@@ -289,7 +289,7 @@
                             <label class="config-option__tab-label" for="stereo_column">ColInt</label>
                             <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="Checkerboard" id="stereo_checkerboard" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_column; nav-right:#stereo_anaglyph" />
                             <label class="config-option__tab-label" for="stereo_checkerboard">Checker</label>
-                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="Anaglyph" id="stereo_anaglyph" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_checkerboard; nav-right:#stereo_off" />
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="Anaglyph" id="stereo_anaglyph" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_checkerboard; nav-right:#stereo_off" data-style-nav-right="stereo_leia_offered ? '#stereo_leia' : '#stereo_off'" />
                             <label class="config-option__tab-label" for="stereo_anaglyph">Anaglyph</label>
                             <input type="radio" data-if="stereo_leia_offered" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="LeiaSR" id="stereo_leia" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_anaglyph; nav-right:#stereo_off" />
                             <label class="config-option__tab-label" data-if="stereo_leia_offered" for="stereo_leia">Leia SR</label>
@@ -308,7 +308,7 @@
                         <label class="config-option__title">Stereo Convergence</label>
                         <div class="config-option__range-wrapper config-option__list">
                             <label class="config-option__range-label">{{stereo_convergence}}</label>
-                            <input data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(9)" id="stereo_convergence" type="range" min="0.1" max="50" step="0.1" data-attrif-disabled="stereo_mode == 'Off' || stereo_auto_convergence" data-value="stereo_convergence" style="flex:1;margin:0dp;nav-up:#stereo_separation;nav-down:#stereo_hud_depth" />
+                            <input data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(9)" id="stereo_convergence" type="range" min="0.1" max="50" step="0.1" data-attrif-disabled="stereo_mode == 'Off' || stereo_auto_convergence == 'On'" data-value="stereo_convergence" style="flex:1;margin:0dp;nav-up:#stereo_separation;nav-down:#stereo_hud_depth" />
                         </div>
                     </div>
 
@@ -316,15 +316,17 @@
                         <label class="config-option__title">Stereo HUD Depth</label>
                         <div class="config-option__range-wrapper config-option__list">
                             <label class="config-option__range-label">{{stereo_hud_depth}}</label>
-                            <input data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(10)" id="stereo_hud_depth" type="range" min="-100" max="100" step="1" data-attrif-disabled="stereo_mode == 'Off'" data-value="stereo_hud_depth" style="flex:1;margin:0dp;nav-up:#stereo_convergence;nav-down:#stereo_auto_convergence" />
+                            <input data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(10)" id="stereo_hud_depth" type="range" min="-100" max="100" step="1" data-attrif-disabled="stereo_mode == 'Off'" data-value="stereo_hud_depth" style="flex:1;margin:0dp;nav-up:#stereo_convergence;nav-down:#stereo_auto_convergence_off" />
                         </div>
                     </div>
 
                     <div class="config-option" data-event-mouseover="set_cur_config_index(11)">
                         <label class="config-option__title">Auto Convergence</label>
                         <div class="config-option__list">
-                            <input type="checkbox" id="stereo_auto_convergence" data-checked="stereo_auto_convergence" data-attrif-disabled="stereo_mode == 'Off'" style="nav-up:#stereo_hud_depth; nav-down:#stereo_comfort_target" />
-                            <label class="config-option__tab-label" for="stereo_auto_convergence">Enabled</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(11)" name="stereo_auto_convergence" data-checked="stereo_auto_convergence" data-attrif-disabled="stereo_mode == 'Off'" value="Off" id="stereo_auto_convergence_off" style="nav-up:#stereo_hud_depth; nav-down:#stereo_comfort_target; nav-left:#stereo_auto_convergence_on; nav-right:#stereo_auto_convergence_on" />
+                            <label class="config-option__tab-label" for="stereo_auto_convergence_off">Off</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(11)" name="stereo_auto_convergence" data-checked="stereo_auto_convergence" data-attrif-disabled="stereo_mode == 'Off'" value="On" id="stereo_auto_convergence_on" style="nav-up:#stereo_hud_depth; nav-down:#stereo_comfort_target; nav-left:#stereo_auto_convergence_off; nav-right:#stereo_auto_convergence_off" />
+                            <label class="config-option__tab-label" for="stereo_auto_convergence_on">On</label>
                         </div>
                     </div>
 
@@ -332,7 +334,7 @@
                         <label class="config-option__title">Comfort Target</label>
                         <div class="config-option__range-wrapper config-option__list">
                             <label class="config-option__range-label">{{stereo_comfort_target}}</label>
-                            <input data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(12)" id="stereo_comfort_target" type="range" min="-20" max="30" step="1" data-attrif-disabled="stereo_mode == 'Off' || !stereo_auto_convergence" data-value="stereo_comfort_target" style="flex:1;margin:0dp;nav-up:#stereo_auto_convergence;nav-down:#stereo_ghost_contrast" />
+                            <input data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(12)" id="stereo_comfort_target" type="range" min="-20" max="30" step="1" data-attrif-disabled="stereo_mode == 'Off' || stereo_auto_convergence != 'On'" data-value="stereo_comfort_target" style="flex:1;margin:0dp;nav-up:#stereo_auto_convergence_on;nav-down:#stereo_ghost_contrast" />
                         </div>
                     </div>
 

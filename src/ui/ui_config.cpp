@@ -928,12 +928,6 @@ public:
                             title->SetClass("config-option__title--focused", event.GetId() == Rml::EventId::Focus);
                         }
                     }
-                    Rml::ElementDocument* document = event.GetTargetElement()->GetOwnerDocument();
-                    Rml::Element* stereo_title = document != nullptr ? document->GetElementById("stereo_mode_title") : nullptr;
-                    if (stereo_title != nullptr) {
-                        bool focused_below_stereo_mode = event.GetId() == Rml::EventId::Focus && option_index >= 8 && option_index <= 15;
-                        stereo_title->SetClass("config-option__title--focused", focused_below_stereo_mode);
-                    }
                 }
                 focused_config_option_index = option_index;
                 model_handle.DirtyVariable("cur_config_index");
@@ -985,7 +979,14 @@ public:
         bind_stereo_value(constructor, "stereo_separation", &new_stereo_options.separation);
         bind_stereo_value(constructor, "stereo_convergence", &new_stereo_options.convergence);
         bind_stereo_value(constructor, "stereo_hud_depth", &new_stereo_options.hud_depth);
-        bind_stereo_value(constructor, "stereo_auto_convergence", &new_stereo_options.auto_convergence);
+        constructor.BindFunc("stereo_auto_convergence",
+            [](Rml::Variant& out) { out = Rml::String(new_stereo_options.auto_convergence ? "On" : "Off"); },
+            [](const Rml::Variant& in) {
+                new_stereo_options.auto_convergence = in.Get<Rml::String>() == "On";
+                graphics_model_handle.DirtyVariable("stereo_auto_convergence");
+                graphics_model_handle.DirtyVariable("options_changed");
+            }
+        );
         bind_stereo_value(constructor, "stereo_comfort_target", &new_stereo_options.comfort_target);
         bind_stereo_value(constructor, "stereo_ghost_contrast", &new_stereo_options.ghost_contrast);
         bind_stereo_value(constructor, "stereo_ghost_black_floor", &new_stereo_options.ghost_black_floor);
