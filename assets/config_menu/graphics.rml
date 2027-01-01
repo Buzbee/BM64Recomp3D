@@ -330,7 +330,7 @@
                         </div>
                     </div>
 
-                    <div class="config-option" data-if="stereo_mode != 'Off' && stereo_auto_convergence == 'On'" data-event-mouseover="set_cur_config_index(12)">
+                    <div class="config-option" data-if="!(stereo_mode == 'Off' || stereo_auto_convergence != 'On')" data-event-mouseover="set_cur_config_index(12)">
                         <label class="config-option__title">Comfort Target</label>
                         <div class="config-option__range-wrapper config-option__list">
                             <label class="config-option__range-label">{{stereo_comfort_target}}</label>
