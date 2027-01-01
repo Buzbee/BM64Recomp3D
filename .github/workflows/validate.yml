@@ -365,6 +365,8 @@ jobs:
           path: |
             BM64Recompiled.pdb
   build-macos:
+    # Off: GitHub's Mac runners don't take this job. Remove the line to build for macOS again.
+    if: ${{ false }}
     runs-on: macos-14
     strategy:
       matrix:
