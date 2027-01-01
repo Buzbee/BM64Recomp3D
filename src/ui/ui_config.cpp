@@ -29,6 +29,7 @@ Rml::DataModelHandle cheats_model_handle;
 // True if controller config menu is open, false if keyboard config menu is open, undefined otherwise
 bool configuring_controller = false;
 
+// The tabs' places in config_menu.rml.
 int recompui::config_tab_to_index(recompui::ConfigTab tab) {
     switch (tab) {
     case recompui::ConfigTab::General:
@@ -40,11 +41,11 @@ int recompui::config_tab_to_index(recompui::ConfigTab tab) {
     case recompui::ConfigTab::Sound:
         return 3;
     case recompui::ConfigTab::Cheats:
-        return 6;
-    case recompui::ConfigTab::Mods:
         return 4;
-    case recompui::ConfigTab::Debug:
+    case recompui::ConfigTab::Mods:
         return 5;
+    case recompui::ConfigTab::Debug:
+        return 6;
     default:
         assert(false && "Unknown config tab.");
         return 0;
@@ -784,10 +785,27 @@ static void set_config_tabset_first_row_nav(int tab_index) {
     set_config_tabset_last_row_nav(tab_index, target);
 }
 
+// The menu opens with the focus on the tab that is showing: autofocus follows it.
+static void set_config_tabset_autofocus(Rml::ElementTabSet* tabset, int tab_index) {
+    Rml::Element* tabs = recompui::get_child_by_tag(tabset, "tabs");
+    if (tabs == nullptr) {
+        return;
+    }
+    for (int i = 0; i < tabs->GetNumChildren(); i++) {
+        if (i == tab_index) {
+            tabs->GetChild(i)->SetAttribute("autofocus", "");
+        }
+        else {
+            tabs->GetChild(i)->RemoveAttribute("autofocus");
+        }
+    }
+}
+
 class ConfigTabsetListener : public Rml::EventListener {
     void ProcessEvent(Rml::Event& event) override {
         if (event.GetId() == Rml::EventId::Tabchange) {
             int tab_index = event.GetParameter<int>("tab_index", 0);
+            set_config_tabset_autofocus(recompui::get_config_tabset(), tab_index);
             bool in_mod_tab = (tab_index == recompui::config_tab_to_index(recompui::ConfigTab::Mods));
             if (in_mod_tab) {
                 recompui::set_config_tabset_mod_nav();
@@ -1409,6 +1427,7 @@ void recompui::toggle_fullscreen() {
 
 void recompui::set_config_tab(ConfigTab tab) {
     get_config_tabset()->SetActiveTab(config_tab_to_index(tab));
+    set_config_tabset_autofocus(get_config_tabset(), config_tab_to_index(tab));
 }
 
 Rml::ElementTabSet* recompui::get_config_tabset() {
