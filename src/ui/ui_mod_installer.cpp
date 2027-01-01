@@ -1,5 +1,6 @@
 #include "ui_mod_installer.h"
 
+#include "zelda_gliden64_packs.h"
 #include "librecomp/mods.hpp"
 
 namespace recompui {
@@ -7,7 +8,6 @@ namespace recompui {
     static const char *TextureDatabaseFilename = "rt64.json";
     static const std::u8string OldExtension = u8".old";
     static const std::u8string NewExtension = u8".new";
-
     static bool is_dynamic_lib(const std::filesystem::path &file_path) {
 #if defined(_WIN32)
         return file_path.extension() == ".dll";
@@ -294,6 +294,18 @@ namespace recompui {
         }
 
         for (const std::filesystem::path &path : file_paths) {
+            // A GLideN64 texture pack (.htc, .hts) is copied into the mods folder as it is; the refresh that follows an
+            // install asks about converting it (src/game/gliden64_packs.cpp).
+            if (zelda64::texture_packs::is_gliden64_pack(path)) {
+                std::error_code copy_error;
+                std::filesystem::copy_file(path, recomp::mods::get_mods_directory() / path.filename(),
+                    std::filesystem::copy_options::overwrite_existing, copy_error);
+                if (copy_error) {
+                    result.error_messages.emplace_back("Unable to install " + path.filename().string() + " to mod directory.");
+                }
+                continue;
+            }
+
             recomp::mods::ModOpenError open_error;
             recomp::mods::ZipModFileHandle file_handle(path, open_error);
             if (open_error != recomp::mods::ModOpenError::Good) {

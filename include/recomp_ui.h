@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 #include <list>
+#include <functional>
 
 // TODO move this file into src/ui
 

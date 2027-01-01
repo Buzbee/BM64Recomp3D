@@ -1,4 +1,5 @@
-﻿#include "ui_mod_menu.h"
+﻿#include "zelda_gliden64_packs.h"
+#include "ui_mod_menu.h"
 #include "ui_utils.h"
 #include "recomp_ui.h"
 #include "zelda_support.h"
@@ -252,6 +253,8 @@ void ModMenu::refresh_mods(bool scan_mods) {
     }
 
     if (scan_mods) {
+        // A GLideN64 texture pack (.htc, .hts) in the mods folder is asked about (src/game/gliden64_packs.cpp), once the menu has the controls.
+        zelda64::texture_packs::unpack_gliden64_packs();
         recomp::mods::scan_mods();
     }
     mod_details = recomp::mods::get_all_mod_details(game_mod_id);
@@ -761,6 +764,8 @@ void set_config_tabset_mod_nav() {
         if (tabs != nullptr) {
             size_t num_children = tabs->GetNumChildren();
             Element* first_mod_entry = mod_menu->get_first_mod_entry();
+            Element* last_mod_entry = mod_menu->get_last_mod_entry();
+            Element* last_mod_control = last_mod_entry != nullptr ? last_mod_entry : mod_menu->get_install_mods_button();
             if (first_mod_entry != nullptr) {
                 std::string id = "#" + first_mod_entry->get_id();
                 for (size_t i = 0; i < num_children; i++) {
@@ -770,6 +775,17 @@ void set_config_tabset_mod_nav() {
             else {
                 for (size_t i = 0; i < num_children; i++) {
                     tabs->GetChild(i)->SetProperty(Rml::PropertyId::NavDown, Rml::Style::Nav::Auto);
+                }
+            }
+            if (last_mod_control != nullptr) {
+                std::string id = "#" + last_mod_control->get_id();
+                for (size_t i = 0; i < num_children; i++) {
+                    tabs->GetChild(i)->SetProperty(Rml::PropertyId::NavUp, Rml::Property{ id, Rml::Unit::STRING });
+                }
+            }
+            else {
+                for (size_t i = 0; i < num_children; i++) {
+                    tabs->GetChild(i)->SetProperty(Rml::PropertyId::NavUp, Rml::Style::Nav::Auto);
                 }
             }
         }

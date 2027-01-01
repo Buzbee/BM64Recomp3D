@@ -4,7 +4,7 @@
     <body>
         <form class="config__form">
             <div class="config__hz-wrapper">
-                <div class="config__wrapper" data-event-mouseout="set_cur_config_index(-1)">
+                <div class="config__wrapper config__wrapper--scrollable" data-event-mouseout="set_cur_config_index(-1)">
                     <div class="config-option" data-event-mouseover="set_cur_config_index(0)">
                         <label class="config-option__title">Resolution</label>
                         <div class="config-option__list">
@@ -196,6 +196,7 @@
                                 data-event-blur="set_cur_config_index(-1)"
                                 data-event-focus="set_cur_config_index(5)"
                                 name="antialiasing"
+                                data-attrif-disabled="stereo_mode != 'Off'"
                                 data-checked="msaa_option"
                                 value="None"
                                 id="msaa_none"
@@ -206,7 +207,7 @@
                                 data-event-blur="set_cur_config_index(-1)"
                                 data-event-focus="set_cur_config_index(5)"
                                 name="antialiasing"
-                                data-attrif-disabled="!msaa2x_supported"
+                                data-attrif-disabled="!msaa2x_supported || stereo_mode != 'Off'"
                                 data-checked="msaa_option"
                                 value="MSAA2X"
                                 id="msaa_2x"
@@ -218,7 +219,7 @@
                                 data-event-blur="set_cur_config_index(-1)"
                                 data-event-focus="set_cur_config_index(5)"
                                 name="antialiasing"
-                                data-attrif-disabled="!msaa4x_supported"
+                                data-attrif-disabled="!msaa4x_supported || stereo_mode != 'Off'"
                                 data-checked="msaa_option"
                                 value="MSAA4X"
                                 id="msaa_4x"
@@ -267,6 +268,149 @@
                         </div>
                     </div>
 
+                    <div class="config-option" data-event-mouseover="set_cur_config_index(7)">
+                        <label class="config-option__title" id="stereo_mode_title">Stereoscopic 3D</label>
+                        <div class="config-option__list config-option__list--wrap">
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="Off" id="stereo_off" style="nav-up:#hr_original; nav-down:#stereo_separation; nav-left:#stereo_anaglyph; nav-right:#stereo_sbs" data-style-nav-left="stereo_leia_offered ? '#stereo_leia' : '#stereo_anaglyph'" />
+                            <label class="config-option__tab-label" for="stereo_off">Off</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="SideBySide" id="stereo_sbs" style="nav-up:#hr_16_9; nav-down:#stereo_separation; nav-left:#stereo_off; nav-right:#stereo_sbs_full" />
+                            <label class="config-option__tab-label" for="stereo_sbs">SbS</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="SideBySideFull" id="stereo_sbs_full" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_sbs; nav-right:#stereo_cross_eye" />
+                            <label class="config-option__tab-label" for="stereo_sbs_full">SbS (Full)</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="CrossEye" id="stereo_cross_eye" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_sbs_full; nav-right:#stereo_top_bottom" />
+                            <label class="config-option__tab-label" for="stereo_cross_eye">Cross-eye</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="TopAndBottom" id="stereo_top_bottom" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_cross_eye; nav-right:#stereo_row" />
+                            <label class="config-option__tab-label" for="stereo_top_bottom">TaB</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="RowInterlaced" id="stereo_row" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_top_bottom; nav-right:#stereo_row_reversed" />
+                            <label class="config-option__tab-label" for="stereo_row">RowInt</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="RowInterlacedReversed" id="stereo_row_reversed" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_row; nav-right:#stereo_column" />
+                            <label class="config-option__tab-label" for="stereo_row_reversed">RowInt Rev.</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="ColumnInterlaced" id="stereo_column" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_row_reversed; nav-right:#stereo_checkerboard" />
+                            <label class="config-option__tab-label" for="stereo_column">ColInt</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="Checkerboard" id="stereo_checkerboard" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_column; nav-right:#stereo_anaglyph" />
+                            <label class="config-option__tab-label" for="stereo_checkerboard">Checker</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="Anaglyph" id="stereo_anaglyph" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_checkerboard; nav-right:#stereo_off" data-style-nav-right="stereo_leia_offered ? '#stereo_leia' : '#stereo_off'" />
+                            <label class="config-option__tab-label" for="stereo_anaglyph">Anaglyph</label>
+                            <input type="radio" data-if="stereo_leia_offered" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(7)" name="stereo-mode" data-checked="stereo_mode" value="LeiaSR" id="stereo_leia" style="nav-up:#hr_full; nav-down:#stereo_separation; nav-left:#stereo_anaglyph; nav-right:#stereo_off" />
+                            <label class="config-option__tab-label" data-if="stereo_leia_offered" for="stereo_leia">Leia SR</label>
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-if="stereo_mode != 'Off'" data-event-mouseover="set_cur_config_index(8)">
+                        <label class="config-option__title">Stereo Separation</label>
+                        <div class="config-option__range-wrapper config-option__list">
+                            <label class="config-option__range-label">{{stereo_separation}}</label>
+                            <input data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(8)" id="stereo_separation" type="range" min="0" max="50" step="1" data-attrif-disabled="stereo_mode == 'Off'" data-value="stereo_separation" style="flex:1;margin:0dp;nav-up:#stereo_sbs;nav-down:#stereo_convergence" />
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-if="stereo_mode != 'Off'" data-event-mouseover="set_cur_config_index(9)">
+                        <label class="config-option__title">Stereo Convergence</label>
+                        <div class="config-option__range-wrapper config-option__list">
+                            <label class="config-option__range-label">{{stereo_convergence}}</label>
+                            <input data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(9)" id="stereo_convergence" type="range" min="0.1" max="50" step="0.1" data-attrif-disabled="stereo_mode == 'Off' || stereo_auto_convergence == 'On'" data-value="stereo_convergence" style="flex:1;margin:0dp;nav-up:#stereo_separation;nav-down:#stereo_hud_depth" />
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-if="stereo_mode != 'Off'" data-event-mouseover="set_cur_config_index(10)">
+                        <label class="config-option__title">Stereo HUD Depth</label>
+                        <div class="config-option__range-wrapper config-option__list">
+                            <label class="config-option__range-label">{{stereo_hud_depth}}</label>
+                            <input data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(10)" id="stereo_hud_depth" type="range" min="-100" max="100" step="1" data-attrif-disabled="stereo_mode == 'Off'" data-value="stereo_hud_depth" style="flex:1;margin:0dp;nav-up:#stereo_convergence;nav-down:#stereo_auto_convergence_off" />
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-if="stereo_mode != 'Off'" data-event-mouseover="set_cur_config_index(11)">
+                        <label class="config-option__title">Auto Convergence</label>
+                        <div class="config-option__list">
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(11)" name="stereo_auto_convergence" data-checked="stereo_auto_convergence" data-attrif-disabled="stereo_mode == 'Off'" value="Off" id="stereo_auto_convergence_off" style="nav-up:#stereo_hud_depth; nav-down:#stereo_comfort_target; nav-left:#stereo_auto_convergence_on; nav-right:#stereo_auto_convergence_on" />
+                            <label class="config-option__tab-label" for="stereo_auto_convergence_off">Off</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(11)" name="stereo_auto_convergence" data-checked="stereo_auto_convergence" data-attrif-disabled="stereo_mode == 'Off'" value="On" id="stereo_auto_convergence_on" style="nav-up:#stereo_hud_depth; nav-down:#stereo_comfort_target; nav-left:#stereo_auto_convergence_off; nav-right:#stereo_auto_convergence_off" />
+                            <label class="config-option__tab-label" for="stereo_auto_convergence_on">On</label>
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-if="stereo_mode != 'Off' && stereo_auto_convergence == 'On'" data-event-mouseover="set_cur_config_index(12)">
+                        <label class="config-option__title">Comfort Target</label>
+                        <div class="config-option__range-wrapper config-option__list">
+                            <label class="config-option__range-label">{{stereo_comfort_target}}</label>
+                            <input data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(12)" id="stereo_comfort_target" type="range" min="-20" max="30" step="1" data-attrif-disabled="stereo_mode == 'Off' || stereo_auto_convergence != 'On'" data-value="stereo_comfort_target" style="flex:1;margin:0dp;nav-up:#stereo_auto_convergence_on;nav-down:#stereo_ghost_contrast" />
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-if="stereo_mode != 'Off'" data-event-mouseover="set_cur_config_index(13)">
+                        <label class="config-option__title">Ghosting Contrast</label>
+                        <div class="config-option__range-wrapper config-option__list">
+                            <label class="config-option__range-label">{{stereo_ghost_contrast}}%</label>
+                            <input data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(13)" id="stereo_ghost_contrast" type="range" min="50" max="100" step="1" data-attrif-disabled="stereo_mode == 'Off'" data-value="stereo_ghost_contrast" style="flex:1;margin:0dp;nav-up:#stereo_comfort_target;nav-down:#stereo_ghost_black_floor" />
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-if="stereo_mode != 'Off'" data-event-mouseover="set_cur_config_index(14)">
+                        <label class="config-option__title">Ghosting Black Floor</label>
+                        <div class="config-option__range-wrapper config-option__list">
+                            <label class="config-option__range-label">{{stereo_ghost_black_floor}}%</label>
+                            <input data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(14)" id="stereo_ghost_black_floor" type="range" min="0" max="20" step="1" data-attrif-disabled="stereo_mode == 'Off'" data-value="stereo_ghost_black_floor" style="flex:1;margin:0dp;nav-up:#stereo_ghost_contrast;nav-down:#stereo_gamma" />
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-if="stereo_mode != 'Off'" data-event-mouseover="set_cur_config_index(15)">
+                        <label class="config-option__title">Stereo Gamma</label>
+                        <div class="config-option__range-wrapper config-option__list">
+                            <label class="config-option__range-label">{{stereo_gamma}}</label>
+                            <input data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(15)" id="stereo_gamma" type="range" min="1" max="2" step="0.05" data-attrif-disabled="stereo_mode == 'Off'" data-value="stereo_gamma" style="flex:1;margin:0dp;nav-up:#stereo_ghost_black_floor;nav-down:#apply_button" />
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-event-mouseover="set_cur_config_index(16)">
+                        <label class="config-option__title">Save States</label>
+                        <div class="config-option__list">
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(16)" name="save_states_mode" data-checked="save_states_mode" value="On" id="save_states_mode_on" />
+                            <label class="config-option__tab-label" for="save_states_mode_on">On</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(16)" name="save_states_mode" data-checked="save_states_mode" value="Off" id="save_states_mode_off" />
+                            <label class="config-option__tab-label" for="save_states_mode_off">Off</label>
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-event-mouseover="set_cur_config_index(17)">
+                        <label class="config-option__title">Save State Notifications</label>
+                        <div class="config-option__list">
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(17)" name="save_state_notifications_mode" data-checked="save_state_notifications_mode" value="On" id="save_state_notifications_mode_on" />
+                            <label class="config-option__tab-label" for="save_state_notifications_mode_on">On</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(17)" name="save_state_notifications_mode" data-checked="save_state_notifications_mode" value="Off" id="save_state_notifications_mode_off" />
+                            <label class="config-option__tab-label" for="save_state_notifications_mode_off">Off</label>
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-event-mouseover="set_cur_config_index(18)">
+                        <label class="config-option__title">Save State Combo</label>
+                        <div class="config-option__list">
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(18)" name="save_state_combo" data-checked="save_state_combo" value="Together" id="save_state_combo_together" />
+                            <label class="config-option__tab-label" for="save_state_combo_together">Together</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(18)" name="save_state_combo" data-checked="save_state_combo" value="HoldFirst" id="save_state_combo_hold_first" />
+                            <label class="config-option__tab-label" for="save_state_combo_hold_first">Hold First</label>
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-event-mouseover="set_cur_config_index(19)">
+                        <label class="config-option__title">Load State Combo</label>
+                        <div class="config-option__list">
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(19)" name="load_state_combo" data-checked="load_state_combo" value="Together" id="load_state_combo_together" />
+                            <label class="config-option__tab-label" for="load_state_combo_together">Together</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(19)" name="load_state_combo" data-checked="load_state_combo" value="HoldFirst" id="load_state_combo_hold_first" />
+                            <label class="config-option__tab-label" for="load_state_combo_hold_first">Hold First</label>
+                        </div>
+                    </div>
+
+                    <div class="config-option" data-event-mouseover="set_cur_config_index(20)">
+                        <label class="config-option__title">Next Slot Combo</label>
+                        <div class="config-option__list">
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(20)" name="next_slot_combo" data-checked="next_slot_combo" value="Together" id="next_slot_combo_together" />
+                            <label class="config-option__tab-label" for="next_slot_combo_together">Together</label>
+                            <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(20)" name="next_slot_combo" data-checked="next_slot_combo" value="HoldFirst" id="next_slot_combo_hold_first" />
+                            <label class="config-option__tab-label" for="next_slot_combo_hold_first">Hold First</label>
+                        </div>
+                    </div>
                 </div>
                 <div class="config__wrapper">
                     <p data-if="cur_config_index == 0">
@@ -297,10 +441,58 @@
                         Sets the multisample anti-aliasing (MSAA) quality level. This reduces jagged edges in the final image at the expense of rendering performance.
                         <br />
                         <br />
-                        <b>Note: This option won't be available if your GPU does not support programmable MSAA sample positions, as it is currently required to avoid rendering glitches.</b>
+                        <b>Note: This option won't be available if your GPU does not support programmable MSAA sample positions, as it is currently required to avoid rendering glitches. MSAA is temporarily disabled while stereoscopic 3D is active; your selection is restored when stereo is turned off.</b>
                     </p>
                     <p data-if="cur_config_index == 6">
                         Adjusts the placement of HUD elements to fit the selected aspect ratio. <b>Expand</b> will use the aspect ratio of the game's output window.
+                    </p>
+                    <p data-if="cur_config_index == 7">
+                        Selects the stereoscopic output format. <b>SbS</b> and <b>SbS (Full)</b> (side by side), <b>Cross-eye</b>, <b>TaB</b> (top and bottom), <b>RowInt</b> and <b>ColInt</b> (row and column interlaced), <b>Checker</b> (checkerboard) and <b>Anaglyph</b> (red and cyan) are available, and on Windows <b>Leia SR</b> for Leia glasses-free displays with the SR Platform installed.
+                    </p>
+                    <p data-if="cur_config_index == 8">
+                        Adjusts the distance between the left- and right-eye views. Higher values create a stronger 3D effect.
+                    </p>
+                    <p data-if="cur_config_index == 9">
+                        Sets the depth convergence distance for the stereo views. This is disabled while automatic convergence is enabled.
+                    </p>
+                    <p data-if="cur_config_index == 10">
+                        Adjusts the perceived depth of the HUD overlay relative to the scene.
+                    </p>
+                    <p data-if="cur_config_index == 11">
+                        Enables automatic convergence. The comfort target controls the desired depth range.
+                    </p>
+                    <p data-if="cur_config_index == 12">
+                        Sets the automatic convergence comfort target. This only applies when automatic convergence is enabled.
+                    </p>
+                    <p data-if="cur_config_index == 13">
+                        Adjusts ghosting reduction strength for anaglyph output.
+                    </p>
+                    <p data-if="cur_config_index == 14">
+                        Sets the dark-pixel threshold used by anaglyph ghosting reduction.
+                    </p>
+                    <p data-if="cur_config_index == 15">
+                        Adjusts stereo output gamma.
+                    </p>
+                    <p data-if="cur_config_index == 16">
+                        Save states, as in an emulator, to try a risky part again. <b>F5</b> saves the game to the current slot, <b>F7</b> loads it back and <b>F6</b> picks the next slot (1 to 9). A state is a file in the savestates folder beside the settings. It holds the game's memory, its threads and its clock, not the game's own save file, and what the patches remember from the last frame is not in it, so the first frame after a load can be off.
+                        <br />
+                        <br />
+                        <b>On:</b> the keys work. <b>Off:</b> nothing, as in the game.
+                    </p>
+                    <p data-if="cur_config_index == 17">
+                        Shows a line in the top left corner when a save state is saved or loaded and when another slot is picked. With <b>Off</b> they are not shown; a line saying one could not be saved or loaded still is.
+                    </p>
+                    <p data-if="cur_config_index == 18">
+                        How the controller combo is pressed, when both controller slots of the action are bound in the Controls tab. <b>Together:</b> both buttons go down at the same time. <b>Hold First:</b> hold the first button, then press the second. One button alone just presses it.
+                    </p>
+                    <p data-if="cur_config_index == 19">
+                        How the controller combo is pressed, when both controller slots of the action are bound in the Controls tab. <b>Together:</b> both buttons go down at the same time. <b>Hold First:</b> hold the first button, then press the second. One button alone just presses it.
+                    </p>
+                    <p data-if="cur_config_index == 20">
+                        How the controller combo is pressed, when both controller slots of the action are bound in the Controls tab. <b>Together:</b> both buttons go down at the same time. <b>Hold First:</b> hold the first button, then press the second. One button alone just presses it.
+                    </p>
+                    <p data-if="cur_config_index == 16">
+                        Enables save states. Use the Controls tab to bind Save State, Load State, and Next Save State Slot. The default keyboard shortcuts are F5, F7, and F6; the default controller bindings are both triggers, both bumpers, and left-stick click plus D-pad right.
                     </p>
                 </div>
             </div>
@@ -314,7 +506,7 @@
                         data-attrif-disabled="!options_changed"
                         onclick="apply_options"
                         id="apply_button"
-                        style="nav-up:#hr_original"
+                        style="nav-up:#stereo_gamma"
                     >
                         <div class="button__label">Apply<span class="prompt-font-sm">{{gfx_help__apply}}</span></div>
                     </button>

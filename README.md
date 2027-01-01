@@ -11,6 +11,7 @@
   * [Easy-to-Use Menus](#easy-to-use-menus)
   * [High Framerate Support](#high-framerate-support)
   * [Widescreen and Ultrawide Support](#widescreen-and-ultrawide-support)
+  * [Save States](#save-states)
   * [Additional Control Options](#additional-control-options)
   * [Low Input Lag](#low-input-lag)
   * [Instant Load Times](#instant-load-times)
@@ -54,8 +55,18 @@ Any aspect ratio is supported, with most effects modded to work correctly in wid
 
 **Note**: Some animation quirks can be seen at the edges of the screen in certain cutscenes when using very wide aspect ratios.
 
+#### Stereoscopic 3D
+The graphics menu supports side-by-side, full side-by-side, cross-eye, top-and-bottom, interlaced, checkerboard, and anaglyph output, and on Windows Leia SR glasses-free displays with the SR Platform installed. Separation, convergence, HUD depth, automatic convergence, ghosting reduction, and stereo gamma can be adjusted there. MSAA is temporarily disabled while stereo output is active and restored when it is turned off.
+
+#### Save States
+Turn **Save States** on in the Graphics menu (it is off by default), then use the Controls menu to bind **Save State**, **Load State**, and **Next Save State Slot**. The default keyboard shortcuts are **F5**, **F7**, and **F6**. Controller defaults are both triggers to save, both bumpers to load, and left-stick click plus D-pad right to select the next slot. **Save State Combo**, **Load State Combo** and **Next Slot Combo** set whether a controller combo is pressed **Together** or with the first button held (**Hold First**). Nine slots are stored in the `savestates` folder beside the settings.
+
+Save states capture the game's runtime state and patch memory, but not the game's own save file. The first frame after loading may be rendered with stale graphics caches.
+
 #### Mod Support
 Install community made mods and texture packs! Mods can change any part of the game, including adding completely new features and content. You can install mods by simply dragging the mod files onto the game window before starting the game or by clicking the **Install Mods** button in the mod menu. Mods can be toggled in the mod menu, and some mods can be configured there as well.
+
+Legacy GLideN64 `.htc` and `.hts` texture packs can be installed through the Mods menu and converted into RT64 Rice-matched packs. The conversion is offered when the launcher opens or the mods list is refreshed.
 
 If you're interested in making texture packs, check out [the RT64 documentation](https://github.com/rt64/rt64/blob/main/TEXTURE-PACKS.md).
 

@@ -16,6 +16,20 @@ namespace zelda64 {
     namespace renderer {
         inline const std::string special_option_texture_pack_enabled = "_recomp_texture_pack_enabled";
 
+        struct StereoSettings {
+            RT64::UserConfiguration::StereoMode mode = RT64::UserConfiguration::StereoMode::Off;
+            double separation = 10.0;
+            double convergence = 20.0;
+            double hud_depth = 35.0;
+            bool auto_convergence = false;
+            double comfort_target = 0.0;
+            double ghost_contrast = 100.0;
+            double ghost_black_floor = 0.0;
+            double gamma = 1.0;
+
+            bool operator==(const StereoSettings&) const = default;
+        };
+
         class RT64Context final : public ultramodern::renderer::RendererContext {
         public:
             ~RT64Context() override;
@@ -36,8 +50,10 @@ namespace zelda64 {
             std::unique_ptr<RT64::Application> app;
             std::unordered_set<std::string> enabled_texture_packs;
             std::unordered_set<std::string> secondary_disabled_texture_packs;
+            StereoSettings applied_stereo_settings;
 
             void check_texture_pack_actions();
+            void apply_pending_stereo_settings();
         };
 
         std::unique_ptr<ultramodern::renderer::RendererContext> create_render_context(uint8_t *rdram, ultramodern::renderer::WindowHandle window_handle, bool developer_mode);
@@ -45,6 +61,8 @@ namespace zelda64 {
         RT64::UserConfiguration::Antialiasing RT64MaxMSAA();
         bool RT64SamplePositionsSupported();
         bool RT64HighPrecisionFBEnabled();
+        StereoSettings get_stereo_settings();
+        void set_stereo_settings(const StereoSettings& settings);
 
         void trigger_texture_pack_update();
         void enable_texture_pack(const recomp::mods::ModContext& context, const recomp::mods::ModHandle& mod);

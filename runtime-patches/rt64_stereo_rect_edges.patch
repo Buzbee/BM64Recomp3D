@@ -1,0 +1,38 @@
+diff --git a/src/render/rt64_framebuffer_renderer.cpp b/src/render/rt64_framebuffer_renderer.cpp
+index b69bfac..1cea204 100644
+--- a/src/render/rt64_framebuffer_renderer.cpp
++++ b/src/render/rt64_framebuffer_renderer.cpp
+@@ -1660,7 +1660,14 @@ namespace RT64 {
+                             // rectangles. This makes screen-space text/UI
+                             // shift in lockstep with the rest of the HUD when
+                             // the HUD Depth slider is moved in stereo mode.
+-                            triangles.screenOffset.x += p.stereoRectOffsetX;
++                            // A rectangle that copies the framebuffer back (screen
++                            // transitions, trails) already holds the shift, and one as
++                            // wide as the screen would leave a strip of old pixels down
++                            // one edge of an eye. Neither is shifted.
++                            const bool fullWidth = (call.callDesc.rect.ulx <= fbPair.scissorRect.ulx) && (call.callDesc.rect.lrx >= fbPair.scissorRect.lrx);
++                            if (!tileCopiesUsed && !fullWidth && (call.callDesc.rectAspect != G_EX_ASPECT_STRETCH)) {
++                                triangles.screenOffset.x += p.stereoRectOffsetX;
++                            }
+ 
+                             if (p.postBlendNoise) {
+                                 // Indicate if post blend dither noise should be applied.
+@@ -1680,7 +1687,16 @@ namespace RT64 {
+                             // to screenOffset.x, the same way the Rectangle path
+                             // does. This catches sprites drawn via drawTris,
+                             // including BK's zoombox bubble sprite.
+-                            triangles.screenOffset.x += p.stereoRectOffsetX;
++                            // As for rectangles: a copy of the framebuffer isn't
++                            // shifted a second time.
++                            bool drawsFramebufferCopy = false;
++                            for (uint32_t t = 0; (t < call.callDesc.tileCount) && !drawsFramebufferCopy; t++) {
++                                drawsFramebufferCopy = drawData.callTiles[call.callDesc.tileIndex + t].tileCopyUsed;
++                            }
++
++                            if (!drawsFramebufferCopy) {
++                                triangles.screenOffset.x += p.stereoRectOffsetX;
++                            }
+                             break;
+                         }
+                         case Projection::Type::None:

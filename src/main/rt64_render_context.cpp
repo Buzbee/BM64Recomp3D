@@ -2,6 +2,8 @@
 #include <cstring>
 #include <variant>
 #include <algorithm>
+#include <cmath>
+#include <mutex>
 
 #define HLSL_CPU
 #include "hle/rt64_application.h"
@@ -18,6 +20,35 @@
 static RT64::UserConfiguration::Antialiasing device_max_msaa = RT64::UserConfiguration::Antialiasing::None;
 static bool sample_positions_supported = false;
 static bool high_precision_fb_enabled = false;
+
+namespace zelda64::renderer {
+    namespace {
+        std::mutex stereo_settings_mutex;
+        StereoSettings stereo_settings;
+    }
+
+    StereoSettings get_stereo_settings() {
+        std::lock_guard lock(stereo_settings_mutex);
+        return stereo_settings;
+    }
+
+    void set_stereo_settings(const StereoSettings& settings) {
+        StereoSettings validated = settings;
+        if (static_cast<uint32_t>(validated.mode) >= static_cast<uint32_t>(RT64::UserConfiguration::StereoMode::OptionCount)) {
+            validated.mode = RT64::UserConfiguration::StereoMode::Off;
+        }
+        validated.separation = std::clamp(validated.separation, 0.0, 50.0);
+        validated.convergence = std::clamp(validated.convergence, 0.1, 50.0);
+        validated.hud_depth = std::clamp(validated.hud_depth, -100.0, 100.0);
+        validated.comfort_target = std::clamp(validated.comfort_target, -20.0, 30.0);
+        validated.ghost_contrast = std::clamp(validated.ghost_contrast, 50.0, 100.0);
+        validated.ghost_black_floor = std::clamp(validated.ghost_black_floor, 0.0, 20.0);
+        validated.gamma = std::clamp(validated.gamma, 1.0, 2.0);
+
+        std::lock_guard lock(stereo_settings_mutex);
+        stereo_settings = validated;
+    }
+}
 
 static uint8_t DMEM[0x1000];
 static uint8_t IMEM[0x1000];
@@ -159,7 +190,19 @@ void set_application_user_config(RT64::Application* application, const ultramode
     }
 
     application->userConfig.aspectRatio = to_rt64(config.ar_option);
-    application->userConfig.antialiasing = to_rt64(config.msaa_option);
+    const zelda64::renderer::StereoSettings stereo = zelda64::renderer::get_stereo_settings();
+    application->userConfig.antialiasing = stereo.mode == RT64::UserConfiguration::StereoMode::Off ?
+        to_rt64(config.msaa_option) : RT64::UserConfiguration::Antialiasing::None;
+    application->userConfig.stereoMode = stereo.mode;
+    application->userConfig.stereoSeparation = static_cast<uint32_t>(std::lround(stereo.separation));
+    application->userConfig.stereoConvergence = static_cast<uint32_t>(std::lround(stereo.convergence * 10.0));
+    application->userConfig.stereoConvergenceManual = static_cast<uint32_t>(std::lround(stereo.convergence * 10.0));
+    application->userConfig.stereoHudDepth = static_cast<uint32_t>(std::lround(50.0 + stereo.hud_depth / 2.0));
+    application->userConfig.stereoAutoConvergence = stereo.auto_convergence;
+    application->userConfig.stereoComfortTarget = static_cast<int32_t>(std::lround(stereo.comfort_target));
+    application->userConfig.stereoGhostContrast = static_cast<uint32_t>(std::lround(stereo.ghost_contrast));
+    application->userConfig.stereoGhostBlackFloor = static_cast<uint32_t>(std::lround(stereo.ghost_black_floor));
+    application->userConfig.stereoGamma = static_cast<uint32_t>(std::lround(stereo.gamma * 100.0));
     application->userConfig.refreshRate = to_rt64(config.rr_option);
     application->userConfig.refreshRateTarget = config.rr_manual_value;
     application->userConfig.internalColorFormat = to_rt64(config.hpfb_option);
@@ -262,6 +305,7 @@ zelda64::renderer::RT64Context::RT64Context(uint8_t* rdram, ultramodern::rendere
     // Set initial user config settings based on the current settings.
     auto& cur_config = ultramodern::renderer::get_graphics_config();
     set_application_user_config(app.get(), cur_config);
+    applied_stereo_settings = zelda64::renderer::get_stereo_settings();
     app->userConfig.developerMode = debug;
     // Force gbi depth branches to prevent LODs from kicking in.
     app->enhancementConfig.f3dex.forceBranch = true;
@@ -328,7 +372,24 @@ void zelda64::renderer::RT64Context::send_dl(const OSTask* task) {
 }
 
 void zelda64::renderer::RT64Context::update_screen() {
+    apply_pending_stereo_settings();
     app->updateScreen();
+}
+
+void zelda64::renderer::RT64Context::apply_pending_stereo_settings() {
+    const StereoSettings settings = zelda64::renderer::get_stereo_settings();
+    if (settings == applied_stereo_settings) {
+        return;
+    }
+
+    const RT64::UserConfiguration::Antialiasing previous_antialiasing = app->userConfig.antialiasing;
+    set_application_user_config(app.get(), ultramodern::renderer::get_graphics_config());
+    const bool antialiasing_changed = previous_antialiasing != app->userConfig.antialiasing;
+    app->updateUserConfig(antialiasing_changed);
+    if (antialiasing_changed) {
+        app->updateMultisampling();
+    }
+    applied_stereo_settings = settings;
 }
 
 void zelda64::renderer::RT64Context::shutdown() {
@@ -347,6 +408,7 @@ bool zelda64::renderer::RT64Context::update_config(const ultramodern::renderer::
     }
 
     set_application_user_config(app.get(), new_config);
+    applied_stereo_settings = zelda64::renderer::get_stereo_settings();
 
     app->updateUserConfig(true);
 

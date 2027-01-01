@@ -1,0 +1,56 @@
+name: feature-validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feature-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Checkout patch targets
+        run: git submodule update --init --depth 1 -- lib/rt64 lib/N64ModernRuntime
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate texture-pack scripts and graphics markup
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          scripts = sorted(Path("tools/texture_packs").glob("*.py"))
+          if not scripts:
+              raise SystemExit("No texture-pack scripts found")
+          for script in scripts:
+              ast.parse(script.read_text(encoding="utf-8"), filename=str(script))
+          ET.parse("assets/config_menu/graphics.rml")
+          print(f"Validated {len(scripts)} Python scripts and graphics markup")
+          PY
+
+      - name: Validate runtime patches
+        run: |
+          set -euo pipefail
+          git -C lib/rt64 apply --check --whitespace=nowarn ../../runtime-patches/rt64_stereo_extras.patch
+          git -C lib/rt64 apply --whitespace=nowarn ../../runtime-patches/rt64_stereo_extras.patch
+          git -C lib/rt64 apply --check --whitespace=nowarn ../../runtime-patches/rt64_rice_hash.patch
+          git -C lib/rt64 apply --whitespace=nowarn ../../runtime-patches/rt64_rice_hash.patch
+          git -C lib/rt64 apply --check --whitespace=nowarn ../../runtime-patches/rt64_stereo_rect_edges.patch
+          git -C lib/rt64 apply --whitespace=nowarn ../../runtime-patches/rt64_stereo_rect_edges.patch
+          git -C lib/N64ModernRuntime apply --check --whitespace=nowarn ../../runtime-patches/n64modern_runtime_save_states.patch
+          git -C lib/N64ModernRuntime apply --whitespace=nowarn ../../runtime-patches/n64modern_runtime_save_states.patch

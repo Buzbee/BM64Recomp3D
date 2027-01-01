@@ -24,6 +24,52 @@ namespace zelda64 {
     bool get_debug_mode_enabled();
     void set_debug_mode_enabled(bool enabled);
     
+    enum class SaveStatesMode {
+        On,
+        Off,
+        OptionCount
+    };
+
+    NLOHMANN_JSON_SERIALIZE_ENUM(zelda64::SaveStatesMode, {
+        {zelda64::SaveStatesMode::On, "On"},
+        {zelda64::SaveStatesMode::Off, "Off"}
+    });
+
+    // Save states on F5, F7 and F6 (src/game/save_states.cpp). Off (the original): nothing.
+    SaveStatesMode get_save_states_mode();
+    void set_save_states_mode(SaveStatesMode mode);
+
+    // How an action's two-button controller combo is pressed: both at the same time, or the first held, then the second.
+    enum class SaveStateComboMode {
+        Together,
+        HoldFirst,
+        OptionCount
+    };
+
+    NLOHMANN_JSON_SERIALIZE_ENUM(zelda64::SaveStateComboMode, {
+        {zelda64::SaveStateComboMode::Together, "Together"},
+        {zelda64::SaveStateComboMode::HoldFirst, "HoldFirst"}
+    });
+
+    // The actions: 0 save, 1 load, 2 next slot.
+    SaveStateComboMode get_save_state_combo_mode(int action);
+    void set_save_state_combo_mode(int action, SaveStateComboMode mode);
+
+    enum class SaveStateNotificationsMode {
+        On,
+        Off,
+        OptionCount
+    };
+
+    NLOHMANN_JSON_SERIALIZE_ENUM(zelda64::SaveStateNotificationsMode, {
+        {zelda64::SaveStateNotificationsMode::On, "On"},
+        {zelda64::SaveStateNotificationsMode::Off, "Off"}
+    });
+
+    // The lines saying a state was saved or loaded or a slot picked (src/game/notices.cpp).
+    SaveStateNotificationsMode get_save_state_notifications_mode();
+    void set_save_state_notifications_mode(SaveStateNotificationsMode mode);
+
     enum class FilmGrainMode {
         On,
         Off,

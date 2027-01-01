@@ -244,6 +244,11 @@ bool save_general_config(const std::filesystem::path& path) {
     config_json["invert_y_axis_mode"] = zelda64::get_invert_y_axis_mode();
     config_json["analog_camera_invert_mode"] = zelda64::get_analog_camera_invert_mode();
     config_json["debug_mode"] = zelda64::get_debug_mode_enabled();
+    config_json["save_states_mode"] = zelda64::get_save_states_mode();
+    config_json["save_state_notifications_mode"] = zelda64::get_save_state_notifications_mode();
+    config_json["save_state_combo"] = zelda64::get_save_state_combo_mode(0);
+    config_json["load_state_combo"] = zelda64::get_save_state_combo_mode(1);
+    config_json["next_slot_combo"] = zelda64::get_save_state_combo_mode(2);
 
     return save_json_with_backups(path, config_json);
 }
@@ -260,6 +265,11 @@ void set_general_settings_from_json(const nlohmann::json& config_json) {
     zelda64::set_invert_y_axis_mode(from_or_default(config_json, "invert_y_axis_mode", zelda64::AimInvertMode::On));
     zelda64::set_analog_camera_invert_mode(from_or_default(config_json, "analog_camera_invert_mode", zelda64::AimInvertMode::On));
     zelda64::set_debug_mode_enabled(from_or_default(config_json, "debug_mode", false));
+    zelda64::set_save_states_mode(from_or_default(config_json, "save_states_mode", zelda64::SaveStatesMode::Off));
+    zelda64::set_save_state_notifications_mode(from_or_default(config_json, "save_state_notifications_mode", zelda64::SaveStateNotificationsMode::On));
+    zelda64::set_save_state_combo_mode(0, from_or_default(config_json, "save_state_combo", zelda64::SaveStateComboMode::Together));
+    zelda64::set_save_state_combo_mode(1, from_or_default(config_json, "load_state_combo", zelda64::SaveStateComboMode::Together));
+    zelda64::set_save_state_combo_mode(2, from_or_default(config_json, "next_slot_combo", zelda64::SaveStateComboMode::Together));
 }
 
 bool load_general_config(const std::filesystem::path& path) {
@@ -313,6 +323,9 @@ void assign_all_mappings(recomp::InputDevice device, const recomp::DefaultN64Map
     assign_mapping_complete(device, recomp::GameInput::TOGGLE_MENU, values.toggle_menu);
     assign_mapping_complete(device, recomp::GameInput::ACCEPT_MENU, values.accept_menu);
     assign_mapping_complete(device, recomp::GameInput::APPLY_MENU, values.apply_menu);
+    assign_mapping_complete(device, recomp::GameInput::SAVE_STATE, values.save_state);
+    assign_mapping_complete(device, recomp::GameInput::LOAD_STATE, values.load_state);
+    assign_mapping_complete(device, recomp::GameInput::NEXT_STATE_SLOT, values.next_state_slot);
 };
 
 void zelda64::reset_input_bindings() {
@@ -354,11 +367,24 @@ void reset_graphics_options() {
     new_config.rr_manual_value = rr_manual_default;
     new_config.developer_mode = developer_mode_default;
     ultramodern::renderer::set_graphics_config(new_config);
+    zelda64::renderer::set_stereo_settings({});
 }
 
 bool save_graphics_config(const std::filesystem::path& path) {
     nlohmann::json config_json{};
     ultramodern::to_json(config_json, ultramodern::renderer::get_graphics_config());
+    const zelda64::renderer::StereoSettings stereo = zelda64::renderer::get_stereo_settings();
+    config_json["stereo"] = {
+        {"mode", stereo.mode},
+        {"separation", stereo.separation},
+        {"convergence", stereo.convergence},
+        {"hud_depth", stereo.hud_depth},
+        {"auto_convergence", stereo.auto_convergence},
+        {"comfort_target", stereo.comfort_target},
+        {"ghost_contrast", stereo.ghost_contrast},
+        {"ghost_black_floor", stereo.ghost_black_floor},
+        {"gamma", stereo.gamma},
+    };
     return save_json_with_backups(path, config_json);
 }
 
@@ -371,6 +397,21 @@ bool load_graphics_config(const std::filesystem::path& path) {
     ultramodern::renderer::GraphicsConfig new_config{};
     ultramodern::from_json(config_json, new_config);
     ultramodern::renderer::set_graphics_config(new_config);
+
+    zelda64::renderer::StereoSettings stereo{};
+    const auto stereo_it = config_json.find("stereo");
+    if (stereo_it != config_json.end() && stereo_it->is_object()) {
+        stereo.mode = from_or_default(*stereo_it, "mode", stereo.mode);
+        stereo.separation = from_or_default(*stereo_it, "separation", stereo.separation);
+        stereo.convergence = from_or_default(*stereo_it, "convergence", stereo.convergence);
+        stereo.hud_depth = from_or_default(*stereo_it, "hud_depth", stereo.hud_depth);
+        stereo.auto_convergence = from_or_default(*stereo_it, "auto_convergence", stereo.auto_convergence);
+        stereo.comfort_target = from_or_default(*stereo_it, "comfort_target", stereo.comfort_target);
+        stereo.ghost_contrast = from_or_default(*stereo_it, "ghost_contrast", stereo.ghost_contrast);
+        stereo.ghost_black_floor = from_or_default(*stereo_it, "ghost_black_floor", stereo.ghost_black_floor);
+        stereo.gamma = from_or_default(*stereo_it, "gamma", stereo.gamma);
+    }
+    zelda64::renderer::set_stereo_settings(stereo);
     return true;
 }
 

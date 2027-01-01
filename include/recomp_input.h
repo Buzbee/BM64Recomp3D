@@ -44,10 +44,16 @@ namespace recomp {
         DEFINE_INPUT(ACCEPT_MENU, 0, "Accept (Menu)") \
         DEFINE_INPUT(APPLY_MENU, 0, "Apply (Menu)")
 
+    #define DEFINE_HOTKEY_INPUTS() \
+        DEFINE_INPUT(SAVE_STATE, 0, "Save State") \
+        DEFINE_INPUT(LOAD_STATE, 0, "Load State") \
+        DEFINE_INPUT(NEXT_STATE_SLOT, 0, "Next Save State Slot")
+
     #define DEFINE_ALL_INPUTS() \
         DEFINE_N64_BUTTON_INPUTS() \
         DEFINE_N64_AXIS_INPUTS() \
-        DEFINE_RECOMP_UI_INPUTS()
+        DEFINE_RECOMP_UI_INPUTS() \
+        DEFINE_HOTKEY_INPUTS()
 
     // Enum containing every recomp input.
     #define DEFINE_INPUT(name, value, readable) name,
@@ -61,6 +67,14 @@ namespace recomp {
         N64_AXIS_COUNT = Y_AXIS_POS - N64_AXIS_START + 1,
     };
     #undef DEFINE_INPUT
+
+    enum class InputType : uint32_t {
+        None = 0,
+        Keyboard,
+        Mouse,
+        ControllerDigital,
+        ControllerAnalog
+    };
 
     struct InputField {
         uint32_t input_type;
@@ -118,6 +132,9 @@ namespace recomp {
         std::vector<InputField> toggle_menu;
         std::vector<InputField> accept_menu;
         std::vector<InputField> apply_menu;
+        std::vector<InputField> save_state;
+        std::vector<InputField> load_state;
+        std::vector<InputField> next_state_slot;
     };
 
     inline const std::vector<InputField>& get_default_mapping_for_input(const DefaultN64Mappings& defaults, const GameInput input) {
@@ -144,6 +161,9 @@ namespace recomp {
             case GameInput::TOGGLE_MENU: return defaults.toggle_menu;
             case GameInput::ACCEPT_MENU: return defaults.accept_menu;
             case GameInput::APPLY_MENU: return defaults.apply_menu;
+            case GameInput::SAVE_STATE: return defaults.save_state;
+            case GameInput::LOAD_STATE: return defaults.load_state;
+            case GameInput::NEXT_STATE_SLOT: return defaults.next_state_slot;
             default: return empty_input_field;
         }
     }
