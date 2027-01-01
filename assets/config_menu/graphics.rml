@@ -296,7 +296,7 @@
                         </div>
                     </div>
 
-                    <div class="config-option" data-event-mouseover="set_cur_config_index(8)">
+                    <div class="config-option" data-if="stereo_mode != 'Off'" data-event-mouseover="set_cur_config_index(8)">
                         <label class="config-option__title">Stereo Separation</label>
                         <div class="config-option__range-wrapper config-option__list">
                             <label class="config-option__range-label">{{stereo_separation}}</label>
@@ -304,7 +304,7 @@
                         </div>
                     </div>
 
-                    <div class="config-option" data-event-mouseover="set_cur_config_index(9)">
+                    <div class="config-option" data-if="stereo_mode != 'Off'" data-event-mouseover="set_cur_config_index(9)">
                         <label class="config-option__title">Stereo Convergence</label>
                         <div class="config-option__range-wrapper config-option__list">
                             <label class="config-option__range-label">{{stereo_convergence}}</label>
@@ -312,7 +312,7 @@
                         </div>
                     </div>
 
-                    <div class="config-option" data-event-mouseover="set_cur_config_index(10)">
+                    <div class="config-option" data-if="stereo_mode != 'Off'" data-event-mouseover="set_cur_config_index(10)">
                         <label class="config-option__title">Stereo HUD Depth</label>
                         <div class="config-option__range-wrapper config-option__list">
                             <label class="config-option__range-label">{{stereo_hud_depth}}</label>
@@ -320,7 +320,7 @@
                         </div>
                     </div>
 
-                    <div class="config-option" data-event-mouseover="set_cur_config_index(11)">
+                    <div class="config-option" data-if="stereo_mode != 'Off'" data-event-mouseover="set_cur_config_index(11)">
                         <label class="config-option__title">Auto Convergence</label>
                         <div class="config-option__list">
                             <input type="radio" data-event-blur="set_cur_config_index(-1)" data-event-focus="set_cur_config_index(11)" name="stereo_auto_convergence" data-checked="stereo_auto_convergence" data-attrif-disabled="stereo_mode == 'Off'" value="Off" id="stereo_auto_convergence_off" style="nav-up:#stereo_hud_depth; nav-down:#stereo_comfort_target; nav-left:#stereo_auto_convergence_on; nav-right:#stereo_auto_convergence_on" />
@@ -330,7 +330,7 @@
                         </div>
                     </div>
 
-                    <div class="config-option" data-event-mouseover="set_cur_config_index(12)">
+                    <div class="config-option" data-if="stereo_mode != 'Off' && stereo_auto_convergence == 'On'" data-event-mouseover="set_cur_config_index(12)">
                         <label class="config-option__title">Comfort Target</label>
                         <div class="config-option__range-wrapper config-option__list">
                             <label class="config-option__range-label">{{stereo_comfort_target}}</label>
@@ -338,7 +338,7 @@
                         </div>
                     </div>
 
-                    <div class="config-option" data-event-mouseover="set_cur_config_index(13)">
+                    <div class="config-option" data-if="stereo_mode != 'Off'" data-event-mouseover="set_cur_config_index(13)">
                         <label class="config-option__title">Ghosting Contrast</label>
                         <div class="config-option__range-wrapper config-option__list">
                             <label class="config-option__range-label">{{stereo_ghost_contrast}}%</label>
@@ -346,7 +346,7 @@
                         </div>
                     </div>
 
-                    <div class="config-option" data-event-mouseover="set_cur_config_index(14)">
+                    <div class="config-option" data-if="stereo_mode != 'Off'" data-event-mouseover="set_cur_config_index(14)">
                         <label class="config-option__title">Ghosting Black Floor</label>
                         <div class="config-option__range-wrapper config-option__list">
                             <label class="config-option__range-label">{{stereo_ghost_black_floor}}%</label>
@@ -354,7 +354,7 @@
                         </div>
                     </div>
 
-                    <div class="config-option" data-event-mouseover="set_cur_config_index(15)">
+                    <div class="config-option" data-if="stereo_mode != 'Off'" data-event-mouseover="set_cur_config_index(15)">
                         <label class="config-option__title">Stereo Gamma</label>
                         <div class="config-option__range-wrapper config-option__list">
                             <label class="config-option__range-label">{{stereo_gamma}}</label>
